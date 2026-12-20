@@ -5,11 +5,14 @@ final class LocalizationTests: XCTestCase {
     func testSupportedLanguagesAreOfferedInOrder() {
         XCTAssertEqual(
             AppLanguage.allCases.map(\.nativeName),
-            ["简体中文", "繁體中文", "English"]
+            ["简体中文", "繁體中文", "English", "日本語", "한국어", "Español"]
         )
         XCTAssertEqual(AppLanguage.simplifiedChinese.rawValue, "zh-Hans")
         XCTAssertEqual(AppLanguage.traditionalChinese.rawValue, "zh-Hant")
         XCTAssertEqual(AppLanguage.english.rawValue, "en")
+        XCTAssertEqual(AppLanguage.japanese.rawValue, "ja")
+        XCTAssertEqual(AppLanguage.korean.rawValue, "ko")
+        XCTAssertEqual(AppLanguage.spanish.rawValue, "es")
     }
 
     func testResolvingLanguageIdentifiers() {
@@ -26,6 +29,16 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(AppLanguage.resolved(identifier: "en"), .english)
         XCTAssertEqual(AppLanguage.resolved(identifier: "en-US"), .english)
         XCTAssertEqual(AppLanguage.resolved(identifier: "EN_gb"), .english)
+        XCTAssertEqual(AppLanguage.resolved(identifier: "ja"), .japanese)
+        XCTAssertEqual(AppLanguage.resolved(identifier: "ja-JP"), .japanese)
+        XCTAssertEqual(AppLanguage.resolved(identifier: "JA_jp"), .japanese)
+        XCTAssertEqual(AppLanguage.resolved(identifier: "ko"), .korean)
+        XCTAssertEqual(AppLanguage.resolved(identifier: "ko-KR"), .korean)
+        XCTAssertEqual(AppLanguage.resolved(identifier: "es"), .spanish)
+        XCTAssertEqual(AppLanguage.resolved(identifier: "es-ES"), .spanish)
+        XCTAssertEqual(AppLanguage.resolved(identifier: "es-419"), .spanish)
+        XCTAssertEqual(AppLanguage.resolved(identifier: "es-MX"), .spanish)
+        XCTAssertEqual(AppLanguage.resolved(identifier: "ES_es"), .spanish)
         XCTAssertNil(AppLanguage.resolved(identifier: "fr-FR"))
         XCTAssertNil(AppLanguage.resolved(identifier: "de"))
         XCTAssertNil(AppLanguage.resolved(identifier: ""))
@@ -38,6 +51,18 @@ final class LocalizationTests: XCTestCase {
         )
         XCTAssertEqual(
             AppLanguage.resolved(preferredLanguages: ["ja-JP", "en-GB"]),
+            .japanese
+        )
+        XCTAssertEqual(
+            AppLanguage.resolved(preferredLanguages: ["ko-KR", "es-ES"]),
+            .korean
+        )
+        XCTAssertEqual(
+            AppLanguage.resolved(preferredLanguages: ["es-419", "en-US"]),
+            .spanish
+        )
+        XCTAssertEqual(
+            AppLanguage.resolved(preferredLanguages: ["de-DE", "en-GB"]),
             .english
         )
         XCTAssertEqual(

@@ -8,6 +8,9 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     case simplifiedChinese = "zh-Hans"
     case traditionalChinese = "zh-Hant"
     case english = "en"
+    case japanese = "ja"
+    case korean = "ko"
+    case spanish = "es"
 
     public var id: String { rawValue }
 
@@ -17,6 +20,9 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         case .simplifiedChinese: return "简体中文"
         case .traditionalChinese: return "繁體中文"
         case .english: return "English"
+        case .japanese: return "日本語"
+        case .korean: return "한국어"
+        case .spanish: return "Español"
         }
     }
 
@@ -50,6 +56,12 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         switch primary {
         case "en":
             return .english
+        case "ja":
+            return .japanese
+        case "ko":
+            return .korean
+        case "es":
+            return .spanish
         case "zh":
             if components.contains("hant") {
                 return .traditionalChinese

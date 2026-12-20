@@ -63,6 +63,9 @@ public enum AppText: String, CaseIterable, Sendable {
         case .simplifiedChinese: return simplifiedChinese
         case .traditionalChinese: return traditionalChinese
         case .english: return english
+        case .japanese: return japanese
+        case .korean: return korean
+        case .spanish: return spanish
         }
     }
 
@@ -309,6 +312,252 @@ public enum AppText: String, CaseIterable, Sendable {
             You can check them in System Settings → Privacy & Security, then click Start Cleaning again.
             """
         case .ok: return "OK"
+        }
+    }
+
+    // MARK: - 日本語
+
+    private var japanese: String {
+        switch self {
+        case .startCleaning: return "クリーニングを開始"
+        case .cleaning: return "クリーニング中…"
+        case .startCleaningHelp: return "選択した項目でクリーニングを開始します"
+        case .selectAtLeastOneHelp: return "無効にする項目を少なくとも1つ選択してください"
+        case .cleaningAccessibilityHint: return "クリーニングモードです。Command キーと Esc キーを2秒間押し続けると終了します。"
+        case .startCleaningAccessibilityHint: return "選択した項目でクリーニングを開始します"
+        case .versionLabel: return "バージョン v%@"
+        case .optionsTitle: return "クリーニング中に無効化"
+        case .keyboardOption: return "キーボード"
+        case .screenOption: return "画面"
+        case .keyboardExplanation: return "キーボード入力を無効にします（メディアキーを含む）"
+        case .screenExplanation: return "選択してクリーニングを開始すると、すべての画面が全画面の黒いカーテンで覆われます。Mac にタッチスクリーンが搭載されている場合は、タッチ操作も無効になります。"
+        case .exitHintPrefix: return "終了するには"
+        case .exitHintSuffix: return "を約2秒間押し続けます"
+        case .exitAccessibilityLabel: return "終了方法"
+        case .exitAccessibilityIdleValue: return "クリーニングを開始したら、Command キーと Esc キーを2秒間押し続けると終了します。"
+        case .exitAccessibilityCleaningValue: return "Command キーと Esc キーを2秒間押し続けると終了します。進捗は %d パーセントです。"
+
+        case .aboutCleanMac: return "CleanMacについて"
+        case .settingsMenuItem: return "設定…"
+        case .hideCleanMac: return "CleanMacを隠す"
+        case .hideOthers: return "ほかを隠す"
+        case .showAll: return "すべてを表示"
+        case .quitCleanMac: return "CleanMacを終了"
+        case .settingsWindowTitle: return "設定"
+        case .languageSettingLabel: return "言語"
+
+        case .aboutLicenseLine: return "MIT ライセンスに基づいて提供されています。"
+        case .aboutRepository: return "リポジトリ"
+        case .aboutLicense: return "ライセンス"
+
+        case .inputMonitoringAlertTitle: return "「入力監視」を許可"
+        case .inputMonitoringAlertMessage:
+            return """
+            CleanMac は、クリーニング中に入力をブロックするため、キーボードなどの入力イベントを読み取る必要があります。入力内容が記録、保存、送信されることはありません。
+
+            「システム設定」→「プライバシーとセキュリティ」→「入力監視」に進み、CleanMac をオンにしてから、ここに戻ってもう一度「クリーニングを開始」をクリックしてください。一覧に CleanMac がない場合は、一覧の下にある「+」ボタンをクリックして追加してください。
+
+            完了後、CleanMac からもう一つの入力権限を許可するよう案内します。
+            """
+        case .openSystemSettings: return "システム設定を開く"
+        case .later: return "あとで"
+        case .permissionPromptTitle: return "「%@」を許可"
+        case .permissionInputMonitoring: return "入力監視"
+        case .permissionAccessibility: return "アクセシビリティ"
+        case .permissionDeviceControlDataAccess: return "デバイス制御とデータアクセス"
+        case .permissionAppProtectionOverride: return "システムとアプリの保護の上書き"
+        case .postEventPermissionMessage:
+            return """
+            CleanMac は、クリーニング中にキーボードやタッチスクリーンの入力を一時的にブロックするため、この権限を必要とします。入力内容が記録、保存、送信されることはありません。
+
+            「システム設定」→「プライバシーとセキュリティ」→「%@」に進み、CleanMac をオンにしてから、ここに戻ってもう一度「クリーニングを開始」をクリックしてください。
+            """
+        case .postEventOverrideMessage:
+            return """
+            CleanMac は、クリーニング中にキーボードやタッチスクリーンの入力を一時的にブロックするため、この権限を必要とします。入力内容が記録、保存、送信されることはありません。
+
+            「システム設定」→「プライバシーとセキュリティ」→「システムとアプリの保護の上書き」に進みます：
+            1. 一覧の下にある「+」ボタンをクリックし、CleanMac を選択します（通常は「最近の要求」にあります）。
+            2. 「システム保護を上書き」をクリックします。一部のアプリのみを制御するオプションは選択しないでください。
+            3. 警告を確認し、システムとアプリの保護の上書きを許可して、Mac のパスワードを入力します。
+
+            完了したら、ここに戻ってもう一度「クリーニングを開始」をクリックしてください。
+            """
+        case .startFailureAlertTitle: return "クリーニングモードを開始できません"
+        case .startFailureAlertMessage:
+            return """
+            macOS が CleanMac による入力のブロックを許可していません。次の 2 つの権限が両方ともオンになっていることを確認してください：
+
+            • 入力監視
+            • %@
+
+            「システム設定」→「プライバシーとセキュリティ」で確認してから、もう一度「クリーニングを開始」をクリックしてください。
+            """
+        case .ok: return "OK"
+        }
+    }
+
+    // MARK: - 한국어
+
+    private var korean: String {
+        switch self {
+        case .startCleaning: return "청소 시작"
+        case .cleaning: return "청소 중…"
+        case .startCleaningHelp: return "선택한 항목으로 청소를 시작합니다"
+        case .selectAtLeastOneHelp: return "비활성화할 항목을 하나 이상 선택하세요"
+        case .cleaningAccessibilityHint: return "청소 모드가 켜져 있습니다. Command 키와 Esc 키를 2초 동안 누르고 있으면 종료됩니다."
+        case .startCleaningAccessibilityHint: return "선택한 항목으로 청소를 시작합니다"
+        case .versionLabel: return "버전 v%@"
+        case .optionsTitle: return "청소 중 비활성화"
+        case .keyboardOption: return "키보드"
+        case .screenOption: return "화면"
+        case .keyboardExplanation: return "키보드 입력을 비활성화합니다(미디어 키 포함)"
+        case .screenExplanation: return "선택하고 청소를 시작하면 모든 화면이 전체 화면 검은색 막으로 덮입니다. Mac에 터치스크린이 있는 경우 터치 입력도 비활성화됩니다."
+        case .exitHintPrefix: return "종료하려면"
+        case .exitHintSuffix: return "키를 2초 동안 누르고 계세요"
+        case .exitAccessibilityLabel: return "종료 방법"
+        case .exitAccessibilityIdleValue: return "청소를 시작한 후 Command 키와 Esc 키를 2초 동안 누르고 있으면 종료됩니다."
+        case .exitAccessibilityCleaningValue: return "Command 키와 Esc 키를 2초 동안 누르고 있으면 종료됩니다. 진행률: %d퍼센트."
+
+        case .aboutCleanMac: return "CleanMac에 관하여"
+        case .settingsMenuItem: return "설정…"
+        case .hideCleanMac: return "CleanMac 가리기"
+        case .hideOthers: return "기타 가리기"
+        case .showAll: return "모두 보기"
+        case .quitCleanMac: return "CleanMac 종료"
+        case .settingsWindowTitle: return "설정"
+        case .languageSettingLabel: return "언어"
+
+        case .aboutLicenseLine: return "MIT 라이선스에 따라 제공됩니다."
+        case .aboutRepository: return "저장소"
+        case .aboutLicense: return "라이선스"
+
+        case .inputMonitoringAlertTitle: return "‘입력 모니터링’ 허용"
+        case .inputMonitoringAlertMessage:
+            return """
+            CleanMac은 청소 중 입력을 차단하기 위해 키보드 등의 입력 이벤트를 읽어야 합니다. CleanMac은 입력 내용을 기록, 저장 또는 전송하지 않습니다.
+
+            ‘시스템 설정’ → ‘개인정보 보호 및 보안’ → ‘입력 모니터링’ 항목으로 이동하여 CleanMac을 켠 다음, 여기로 돌아와 ‘청소 시작’을 다시 클릭하세요. 목록에 CleanMac이 없으면 목록 아래의 ‘+’ 버튼을 클릭하여 추가하세요.
+
+            완료되면 CleanMac에서 다른 입력 권한을 켜도록 안내합니다.
+            """
+        case .openSystemSettings: return "시스템 설정 열기"
+        case .later: return "나중에"
+        case .permissionPromptTitle: return "‘%@’ 허용"
+        case .permissionInputMonitoring: return "입력 모니터링"
+        case .permissionAccessibility: return "손쉬운 사용"
+        case .permissionDeviceControlDataAccess: return "기기 제어 및 데이터 접근"
+        case .permissionAppProtectionOverride: return "시스템 및 앱 보호 기능 오버라이드"
+        case .postEventPermissionMessage:
+            return """
+            CleanMac은 청소 중 키보드 또는 터치스크린 입력을 일시적으로 차단하기 위해 이 권한이 필요합니다. CleanMac은 입력 내용을 기록, 저장 또는 전송하지 않습니다.
+
+            ‘시스템 설정’ → ‘개인정보 보호 및 보안’ → ‘%@’ 항목으로 이동하여 CleanMac을 켠 다음, 여기로 돌아와 ‘청소 시작’을 다시 클릭하세요.
+            """
+        case .postEventOverrideMessage:
+            return """
+            CleanMac은 청소 중 키보드 또는 터치스크린 입력을 일시적으로 차단하기 위해 이 권한이 필요합니다. CleanMac은 입력 내용을 기록, 저장 또는 전송하지 않습니다.
+
+            ‘시스템 설정’ → ‘개인정보 보호 및 보안’ → ‘시스템 및 앱 보호 기능 오버라이드’ 항목으로 이동합니다:
+            1. 목록 아래의 ‘+’ 버튼을 클릭하고 CleanMac을 선택합니다(보통 ‘최근 요청’에 있습니다).
+            2. ‘시스템 보호 기능 오버라이드’를 클릭합니다. 일부 앱만 제어하는 옵션은 선택하지 마세요.
+            3. 경고를 확인하고 시스템 및 앱 보호 기능 오버라이드를 허용한 다음 Mac 암호를 입력합니다.
+
+            완료되면 여기로 돌아와 ‘청소 시작’을 다시 클릭하세요.
+            """
+        case .startFailureAlertTitle: return "청소 모드를 시작할 수 없음"
+        case .startFailureAlertMessage:
+            return """
+            macOS에서 CleanMac의 입력 차단을 허용하지 않습니다. 아래 두 권한이 모두 켜져 있는지 확인하세요:
+
+            • 입력 모니터링
+            • %@
+
+            ‘시스템 설정’ → ‘개인정보 보호 및 보안’에서 확인한 다음 ‘청소 시작’을 다시 클릭하세요.
+            """
+        case .ok: return "확인"
+        }
+    }
+
+    // MARK: - Español
+
+    private var spanish: String {
+        switch self {
+        case .startCleaning: return "Iniciar limpieza"
+        case .cleaning: return "Limpiando…"
+        case .startCleaningHelp: return "Inicia la limpieza con los elementos seleccionados"
+        case .selectAtLeastOneHelp: return "Selecciona al menos un elemento para desactivar"
+        case .cleaningAccessibilityHint: return "El modo de limpieza está activado. Mantén pulsados Command y Esc durante dos segundos para salir."
+        case .startCleaningAccessibilityHint: return "Inicia la limpieza con los elementos seleccionados"
+        case .versionLabel: return "Versión v%@"
+        case .optionsTitle: return "Desactivar al limpiar"
+        case .keyboardOption: return "Teclado"
+        case .screenOption: return "Pantalla"
+        case .keyboardExplanation: return "Desactiva la entrada del teclado, incluidas las teclas de medios"
+        case .screenExplanation: return "Al seleccionarla e iniciar la limpieza, todas las pantallas se cubren con una cortina negra a pantalla completa; si tu Mac tiene pantalla táctil, también se desactiva la entrada táctil."
+        case .exitHintPrefix: return "Para salir, mantén"
+        case .exitHintSuffix: return "durante 2 segundos"
+        case .exitAccessibilityLabel: return "Cómo salir"
+        case .exitAccessibilityIdleValue: return "Cuando empiece la limpieza, mantén pulsados Command y Esc durante dos segundos para salir."
+        case .exitAccessibilityCleaningValue: return "Mantén pulsados Command y Esc durante dos segundos para salir. Progreso: %d por ciento."
+
+        case .aboutCleanMac: return "Acerca de CleanMac"
+        case .settingsMenuItem: return "Ajustes…"
+        case .hideCleanMac: return "Ocultar CleanMac"
+        case .hideOthers: return "Ocultar otros"
+        case .showAll: return "Mostrar todo"
+        case .quitCleanMac: return "Salir de CleanMac"
+        case .settingsWindowTitle: return "Ajustes"
+        case .languageSettingLabel: return "Idioma"
+
+        case .aboutLicenseLine: return "Con licencia MIT."
+        case .aboutRepository: return "Repositorio"
+        case .aboutLicense: return "Licencia"
+
+        case .inputMonitoringAlertTitle: return "Activar “Monitorización de los dispositivos de entrada”"
+        case .inputMonitoringAlertMessage:
+            return """
+            CleanMac necesita leer eventos de entrada, como los del teclado, para poder bloquearlos durante la limpieza. CleanMac nunca registra, guarda ni envía lo que escribes.
+
+            Ve a Ajustes del Sistema → Privacidad y seguridad → Monitorización de los dispositivos de entrada, activa CleanMac y vuelve aquí para hacer clic de nuevo en Iniciar limpieza. Si CleanMac no aparece en la lista, haz clic en el botón + que hay debajo para añadirlo.
+
+            Después, CleanMac te guiará para activar un permiso de entrada más.
+            """
+        case .openSystemSettings: return "Abrir Ajustes del Sistema"
+        case .later: return "Más tarde"
+        case .permissionPromptTitle: return "Activar “%@”"
+        case .permissionInputMonitoring: return "Monitorización de los dispositivos de entrada"
+        case .permissionAccessibility: return "Accesibilidad"
+        case .permissionDeviceControlDataAccess: return "Control de dispositivos y acceso a datos"
+        case .permissionAppProtectionOverride: return "Anulación de las protecciones del sistema y las apps"
+        case .postEventPermissionMessage:
+            return """
+            CleanMac necesita este permiso para bloquear temporalmente la entrada del teclado o de la pantalla táctil durante la limpieza. CleanMac nunca registra, guarda ni envía lo que escribes.
+
+            Ve a Ajustes del Sistema → Privacidad y seguridad → %@, activa CleanMac y vuelve aquí para hacer clic de nuevo en Iniciar limpieza.
+            """
+        case .postEventOverrideMessage:
+            return """
+            CleanMac necesita este permiso para bloquear temporalmente la entrada del teclado o de la pantalla táctil durante la limpieza. CleanMac nunca registra, guarda ni envía lo que escribes.
+
+            Ve a Ajustes del Sistema → Privacidad y seguridad → Anulación de las protecciones del sistema y las apps:
+            1. Haz clic en el botón + que hay debajo de la lista y elige CleanMac (normalmente aparece en Solicitudes recientes).
+            2. Haz clic en Anular protecciones del sistema. No elijas la opción que solo controla algunas apps.
+            3. Confirma las advertencias, permite la anulación de las protecciones del sistema y las apps e introduce tu contraseña de Mac.
+
+            Cuando termines, vuelve aquí y haz clic de nuevo en Iniciar limpieza.
+            """
+        case .startFailureAlertTitle: return "No se pudo iniciar el modo de limpieza"
+        case .startFailureAlertMessage:
+            return """
+            macOS no está permitiendo que CleanMac bloquee la entrada. Asegúrate de que los dos permisos siguientes estén activados:
+
+            • Monitorización de los dispositivos de entrada
+            • %@
+
+            Puedes comprobarlos en Ajustes del Sistema → Privacidad y seguridad y, después, hacer clic de nuevo en Iniciar limpieza.
+            """
+        case .ok: return "Aceptar"
         }
     }
 }
