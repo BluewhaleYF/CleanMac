@@ -15,7 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         self.model = model
 
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 420, height: 220),
+            contentRect: NSRect(x: 0, y: 0, width: 420, height: 240),
             styleMask: [.titled, .closable, .miniaturizable],
             backing: .buffered,
             defer: false
@@ -25,7 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.collectionBehavior = [.fullScreenNone]
 
         let hostingView = NSHostingView(rootView: ContentView(model: model))
-        hostingView.frame = NSRect(x: 0, y: 0, width: 420, height: 220)
+        hostingView.frame = NSRect(x: 0, y: 0, width: 420, height: 240)
         hostingView.autoresizingMask = [.width, .height]
         window.contentView = hostingView
 

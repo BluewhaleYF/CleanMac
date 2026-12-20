@@ -6,7 +6,9 @@ struct ContentView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        VStack(spacing: 22) {
+        VStack(spacing: 18) {
+            OptionsView(model: model)
+
             Button(action: model.beginCleaning) {
                 Text(model.isCleaning ? "清洁中…" : "开始清洁")
                     .font(.system(size: 15, weight: .medium))
@@ -15,13 +17,14 @@ struct ContentView: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .keyboardShortcut(.defaultAction)
-            .disabled(model.isCleaning)
+            .disabled(model.isCleaning || !model.hasSelectedTargets)
+            .help(model.hasSelectedTargets ? "开始清洁" : "请至少选择一个要禁用的项目")
             .accessibilityIdentifier("startCleaningButton")
             .accessibilityLabel(model.isCleaning ? "清洁中" : "开始清洁")
             .accessibilityHint(
                 model.isCleaning
-                    ? "键盘和触控板已锁定。按住 Command 加 Esc 一点五秒退出。"
-                    : "锁定键盘和触控板"
+                    ? "已进入清洁模式。按住 Command 加 Esc 一点五秒退出。"
+                    : "按所选项目开始清洁"
             )
 
             ExitHintView(
@@ -29,8 +32,8 @@ struct ContentView: View {
                 progress: model.currentExitProgress
             )
         }
-        .padding(.horizontal, 36)
-        .frame(width: 420, height: 220)
+        .padding(.horizontal, 24)
+        .frame(width: 420, height: 240)
         .background(backgroundColor)
     }
 
@@ -42,7 +45,52 @@ struct ContentView: View {
     }
 }
 
-private struct ExitHintView: View {
+private struct OptionsView: View {
+    @ObservedObject var model: CleanModeModel
+
+    var body: some View {
+        VStack(spacing: 7) {
+            HStack(spacing: 14) {
+                Text("清洁时禁用")
+                    .font(.system(size: 13))
+                    .foregroundStyle(.secondary)
+
+                Toggle("键盘", isOn: $model.disableKeyboard)
+                    .accessibilityIdentifier("disableKeyboardToggle")
+                    .help("禁用键盘输入（包括媒体键）")
+
+                Toggle("触控板", isOn: $model.disableTrackpad)
+                    .accessibilityIdentifier("disableTrackpadToggle")
+                    .help("禁用触控板、鼠标和滚轮输入")
+
+                Toggle("屏幕", isOn: $model.disableScreen)
+                    .accessibilityIdentifier("disableScreenToggle")
+                    .help("清洁期间显示全屏黑色遮罩，便于清洁屏幕")
+
+                Toggle("触摸屏", isOn: $model.disableTouchscreen)
+                    .accessibilityIdentifier("disableTouchscreenToggle")
+                    .disabled(!model.supportsTouchscreen)
+                    .help(
+                        model.supportsTouchscreen
+                            ? "禁用 PROLED XDR 触摸屏的触控输入"
+                            : "此 Mac 不支持触摸屏；仅 PROLED XDR 款 MacBook Pro 支持"
+                    )
+            }
+            .toggleStyle(.checkbox)
+            .font(.system(size: 13))
+            .disabled(model.isCleaning)
+
+            if !model.supportsTouchscreen {
+                Text("触摸屏选项仅适用于 PROLED XDR 款 MacBook Pro")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .animation(.easeInOut(duration: 0.15), value: model.supportsTouchscreen)
+    }
+}
+
+struct ExitHintView: View {
     let isCleaning: Bool
     let progress: () -> Double
 

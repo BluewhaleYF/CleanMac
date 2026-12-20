@@ -30,6 +30,7 @@ public final class InputLockController {
         var pointerSource: CFRunLoopSource?
         var watchdog: DispatchSourceTimer?
         var onExit: (() -> Void)?
+        var options: InputLockOptions = []
         var hasStarted = false
         var isMonitoring = false
         var exitSignaled = false
@@ -60,21 +61,31 @@ public final class InputLockController {
 
     /// Starts consuming keyboard and pointer events.
     ///
+    /// The keyboard tap is always installed so Command + Esc can still be
+    /// observed when keyboard locking is not selected. Keyboard events are
+    /// only swallowed when `options` contains `.keyboard`; pointer events are
+    /// only swallowed when the matching option is selected.
+    ///
     /// The `onExit` closure is called at most once, from a background queue,
     /// after Command + Esc has been held for `holdDuration`. The caller is
     /// responsible for hopping to the main queue and terminating the app.
     ///
     /// - Throws: `StartError` when the required privacy grants are missing or
     ///   either event tap cannot be created. On failure no tap is left active.
-    public func start(onExit: @escaping () -> Void) throws {
+    public func start(
+        options: InputLockOptions,
+        onExit: @escaping () -> Void
+    ) throws {
         guard CleanModePermissions.current().isReady else {
             throw StartError.permissionsMissing
         }
 
+        let needsPointerTap = options.contains(.trackpad)
+            || options.contains(.touchscreen)
         let setupSemaphore = DispatchSemaphore(value: 0)
         let finishedSemaphore = DispatchSemaphore(value: 0)
         let thread = Thread { [weak self] in
-            self?.runTapThread()
+            self?.runTapThread(needsPointerTap: needsPointerTap)
         }
         thread.name = "CleanMac Input Lock"
         thread.qualityOfService = .userInteractive
@@ -89,6 +100,7 @@ public final class InputLockController {
             state.setupOutcome = nil
             state.threadFinishedSemaphore = finishedSemaphore
             state.onExit = onExit
+            state.options = options
         }
 
         thread.start()
@@ -121,7 +133,8 @@ public final class InputLockController {
         withState { $0.isMonitoring }
     }
 
-    /// Removes both event taps and stops the watchdog. Safe to call repeatedly.
+    /// Removes any installed event taps and stops the watchdog. Safe to call
+    /// repeatedly.
     public func stop() {
         let snapshot = withState { state -> (
             watchdog: DispatchSourceTimer?,
@@ -174,7 +187,7 @@ public final class InputLockController {
 
     // MARK: - Event-tap thread
 
-    private func runTapThread() {
+    private func runTapThread(needsPointerTap: Bool) {
         defer {
             _ = withState { state in
                 state.threadFinishedSemaphore?.signal()
@@ -203,54 +216,74 @@ public final class InputLockController {
             return
         }
 
-        guard let pointerTap = CGEvent.tapCreate(
-            tap: .cgSessionEventTap,
-            place: .headInsertEventTap,
-            options: .defaultTap,
-            eventsOfInterest: CleanModeEventMask.pointerMask,
-            callback: callback,
-            userInfo: userInfo
-        ) else {
-            CFMachPortInvalidate(keyboardTap)
-            finishSetup(.failure(.pointerTapCreationFailed))
-            return
-        }
-
         guard let keyboardSource = CFMachPortCreateRunLoopSource(
             kCFAllocatorDefault,
             keyboardTap,
             0
-        ), let pointerSource = CFMachPortCreateRunLoopSource(
-            kCFAllocatorDefault,
-            pointerTap,
-            0
         ) else {
             CFMachPortInvalidate(keyboardTap)
-            CFMachPortInvalidate(pointerTap)
             finishSetup(.failure(.eventSourceCreationFailed))
             return
+        }
+
+        var taps: [CFMachPort] = [keyboardTap]
+        var sources: [CFRunLoopSource] = [keyboardSource]
+        var pointerTap: CFMachPort?
+
+        if needsPointerTap {
+            guard let tap = CGEvent.tapCreate(
+                tap: .cgSessionEventTap,
+                place: .headInsertEventTap,
+                options: .defaultTap,
+                eventsOfInterest: CleanModeEventMask.pointerMask,
+                callback: callback,
+                userInfo: userInfo
+            ) else {
+                CFMachPortInvalidate(keyboardTap)
+                finishSetup(.failure(.pointerTapCreationFailed))
+                return
+            }
+
+            guard let source = CFMachPortCreateRunLoopSource(
+                kCFAllocatorDefault,
+                tap,
+                0
+            ) else {
+                CFMachPortInvalidate(tap)
+                CFMachPortInvalidate(keyboardTap)
+                finishSetup(.failure(.eventSourceCreationFailed))
+                return
+            }
+
+            pointerTap = tap
+            taps.append(tap)
+            sources.append(source)
         }
 
         withState { state in
             state.keyboardTap = keyboardTap
             state.pointerTap = pointerTap
             state.tapRunLoop = runLoop
-            state.keyboardSource = keyboardSource
-            state.pointerSource = pointerSource
+            state.keyboardSource = sources[0]
+            state.pointerSource = sources.count > 1 ? sources[1] : nil
         }
 
-        CFRunLoopAddSource(runLoop, keyboardSource, .defaultMode)
-        CFRunLoopAddSource(runLoop, pointerSource, .defaultMode)
-        CGEvent.tapEnable(tap: keyboardTap, enable: true)
-        CGEvent.tapEnable(tap: pointerTap, enable: true)
+        for source in sources {
+            CFRunLoopAddSource(runLoop, source, .defaultMode)
+        }
+        for tap in taps {
+            CGEvent.tapEnable(tap: tap, enable: true)
+        }
         finishSetup(.success(()))
 
         CFRunLoopRun()
 
-        CFMachPortInvalidate(keyboardTap)
-        CFMachPortInvalidate(pointerTap)
-        CFRunLoopRemoveSource(runLoop, keyboardSource, .defaultMode)
-        CFRunLoopRemoveSource(runLoop, pointerSource, .defaultMode)
+        for tap in taps {
+            CFMachPortInvalidate(tap)
+        }
+        for source in sources {
+            CFRunLoopRemoveSource(runLoop, source, .defaultMode)
+        }
         withState { state in
             state.keyboardTap = nil
             state.pointerTap = nil
@@ -306,19 +339,40 @@ public final class InputLockController {
             )
             let flags = event.flags
             let time = now()
-            withState { state in
-                guard !state.exitSignaled else { return }
-                _ = state.chord.consume(
-                    eventTypeRawValue: rawType,
-                    keyCode: keyCode,
-                    flags: flags,
-                    at: time
-                )
+            let shouldSwallow = withState { state -> Bool in
+                if !state.exitSignaled {
+                    _ = state.chord.consume(
+                        eventTypeRawValue: rawType,
+                        keyCode: keyCode,
+                        flags: flags,
+                        at: time
+                    )
+                }
+                return state.options.contains(.keyboard)
             }
+            return shouldSwallow ? nil : Unmanaged.passUnretained(event)
         }
 
-        // Consume every event covered by our two masks.
-        return nil
+        // systemDefined covers media/feature keys and is part of the keyboard
+        // tap's mask.
+        if rawType == 14 {
+            let shouldSwallow = withState { $0.options.contains(.keyboard) }
+            return shouldSwallow ? nil : Unmanaged.passUnretained(event)
+        }
+
+        // Pointer-tap events: direct-touch contacts from a PROLED XDR
+        // touchscreen arrive as gesture-type CGEvents with HID event type 59.
+        let hidEventType = event.getIntegerValueField(
+            CleanModeEventRouter.hidEventTypeField
+        )
+        let shouldSwallow = withState { state in
+            CleanModeEventRouter.shouldSwallowPointerEvent(
+                rawType: rawType,
+                hidEventType: hidEventType,
+                options: state.options
+            )
+        }
+        return shouldSwallow ? nil : Unmanaged.passUnretained(event)
     }
 
     // MARK: - Watchdog

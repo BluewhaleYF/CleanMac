@@ -12,19 +12,38 @@ final class CleanModeModel: ObservableObject {
     }
 
     @Published private(set) var phase: Phase = .idle
+    @Published var disableKeyboard = true
+    @Published var disableTrackpad = true
+    @Published var disableScreen = false
+    @Published var disableTouchscreen = false
 
+    let supportsTouchscreen: Bool
+
+    private let screenCurtain = ScreenCurtainController()
     private var inputLock: InputLockController?
     private var cleaningActivity: NSObjectProtocol?
     private var isPresentingAlert = false
+
+    init(supportsTouchscreen: Bool? = nil) {
+        self.supportsTouchscreen = supportsTouchscreen
+            ?? TouchscreenSupport.isCurrentMacSupported()
+    }
 
     var isCleaning: Bool {
         phase == .cleaning
     }
 
+    var hasSelectedTargets: Bool {
+        disableKeyboard
+            || disableTrackpad
+            || disableScreen
+            || (supportsTouchscreen && disableTouchscreen)
+    }
+
     // MARK: - Starting
 
     func beginCleaning() {
-        guard phase == .idle, !isPresentingAlert else { return }
+        guard phase == .idle, !isPresentingAlert, hasSelectedTargets else { return }
 
         let permissions = CleanModePermissions.current()
         guard permissions.canListen else {
@@ -36,9 +55,11 @@ final class CleanModeModel: ObservableObject {
             return
         }
 
+        let screenShouldBeLocked = disableScreen
+        let options = inputLockOptions
         let controller = InputLockController(holdDuration: 1.5)
         do {
-            try controller.start { [weak self] in
+            try controller.start(options: options) { [weak self] in
                 Task { @MainActor [weak self] in
                     self?.finishCleaningFromExitChord()
                 }
@@ -55,11 +76,15 @@ final class CleanModeModel: ObservableObject {
         inputLock = controller
         phase = .cleaning
         keepAwakeWhileCleaning()
+        if screenShouldBeLocked {
+            screenCurtain.start(for: self)
+        }
     }
 
     /// Called from `applicationWillTerminate` or when the window closes.
     func shutdown() {
         endCleaningActivity()
+        screenCurtain.stop()
         inputLock?.stop()
         inputLock = nil
     }
@@ -68,6 +93,7 @@ final class CleanModeModel: ObservableObject {
         guard phase == .cleaning else { return }
 
         endCleaningActivity()
+        screenCurtain.stop()
 
         // Tear down the taps before asking AppKit to terminate. This also
         // guarantees the event tap cannot outlive this process or its window.
@@ -101,6 +127,14 @@ final class CleanModeModel: ObservableObject {
     /// Read synchronously from the view's display-linked timeline.
     func currentExitProgress() -> Double {
         inputLock?.holdProgress ?? 0
+    }
+
+    private var inputLockOptions: InputLockOptions {
+        var options: InputLockOptions = []
+        if disableKeyboard { options.insert(.keyboard) }
+        if disableTrackpad { options.insert(.trackpad) }
+        if supportsTouchscreen && disableTouchscreen { options.insert(.touchscreen) }
+        return options
     }
 
     // MARK: - Permission guidance
