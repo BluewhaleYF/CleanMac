@@ -123,7 +123,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         )
         credits.append(
             NSAttributedString(
-                string: "GitHub 仓库",
+                string: "仓库",
                 attributes: [
                     .font: font,
                     .link: URL(string: "https://github.com/BluewhaleYF/CleanMac")!
@@ -133,7 +133,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         credits.append(NSAttributedString(string: "  ", attributes: [.font: font]))
         credits.append(
             NSAttributedString(
-                string: "MIT 协议原文",
+                string: "许可证",
                 attributes: [
                     .font: font,
                     .link: URL(string: "https://github.com/BluewhaleYF/CleanMac/blob/main/LICENSE")!

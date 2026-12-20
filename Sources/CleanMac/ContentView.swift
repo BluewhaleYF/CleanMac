@@ -6,35 +6,41 @@ struct ContentView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        VStack(spacing: 18) {
-            Button(action: model.beginCleaning) {
-                Text(model.isCleaning ? "清洁中…" : "开始清洁")
-                    .font(.system(size: 15, weight: .medium))
-                    .frame(minWidth: 132)
+        VStack(spacing: 0) {
+            VStack(spacing: 18) {
+                Button(action: model.beginCleaning) {
+                    Text(model.isCleaning ? "清洁中…" : "开始清洁")
+                        .font(.system(size: 15, weight: .medium))
+                        .frame(minWidth: 132)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .keyboardShortcut(.defaultAction)
+                .disabled(model.isCleaning || !model.hasSelectedTargets)
+                .help(model.hasSelectedTargets ? "开始清洁" : "请至少选择一个要禁用的项目")
+                .accessibilityIdentifier("startCleaningButton")
+                .accessibilityLabel(model.isCleaning ? "清洁中" : "开始清洁")
+                .accessibilityHint(
+                    model.isCleaning
+                        ? "已进入清洁模式。按住 Command 加 Esc 两秒退出。"
+                        : "按所选项目开始清洁"
+                )
+
+                OptionsView(model: model)
+
+                ExitHintView(
+                    isCleaning: model.isCleaning,
+                    progress: model.currentExitProgress
+                )
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .keyboardShortcut(.defaultAction)
-            .disabled(model.isCleaning || !model.hasSelectedTargets)
-            .help(model.hasSelectedTargets ? "开始清洁" : "请至少选择一个要禁用的项目")
-            .accessibilityIdentifier("startCleaningButton")
-            .accessibilityLabel(model.isCleaning ? "清洁中" : "开始清洁")
-            .accessibilityHint(
-                model.isCleaning
-                    ? "已进入清洁模式。按住 Command 加 Esc 两秒退出。"
-                    : "按所选项目开始清洁"
-            )
 
-            OptionsView(model: model)
-
-            ExitHintView(
-                isCleaning: model.isCleaning,
-                progress: model.currentExitProgress
-            )
+            Spacer(minLength: 8)
 
             AttributionView()
         }
         .padding(.horizontal, 24)
+        .padding(.top, 38)
+        .padding(.bottom, 10)
         .frame(width: 420, height: 240)
         .background(backgroundColor)
     }
@@ -56,8 +62,8 @@ private struct AttributionView: View {
 
     var body: some View {
         VStack(spacing: 2) {
-            Text(version)
-                .accessibilityLabel("版本 \(version)")
+            Text("v\(version)")
+                .accessibilityLabel("版本 v\(version)")
             Text("Copyright © 2026-2027 BluewhaleYF")
         }
         .font(.system(size: 10.5))
