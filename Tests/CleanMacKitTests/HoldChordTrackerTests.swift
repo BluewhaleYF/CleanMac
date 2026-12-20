@@ -232,4 +232,14 @@ final class HoldChordTrackerTests: XCTestCase {
         _ = tracker.poll(at: 6.5)
         XCTAssertEqual(tracker.progress(at: 500), 1.0, accuracy: 0.0001)
     }
+
+    func testDefaultHoldDurationIsTwoSeconds() {
+        var tracker = HoldChordTracker()
+        XCTAssertEqual(tracker.holdDuration, 2.0)
+
+        pressCommand(&tracker, at: 0)
+        pressEscape(&tracker, at: 0.5, flags: command)
+        XCTAssertFalse(tracker.poll(at: 2.499))
+        XCTAssertTrue(tracker.poll(at: 2.5))
+    }
 }

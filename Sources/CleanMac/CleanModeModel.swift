@@ -55,7 +55,9 @@ final class CleanModeModel: ObservableObject {
 
         let screenShouldBeLocked = disableScreen
         let options = inputLockOptions
-        let controller = InputLockController(holdDuration: 1.5)
+        let controller = InputLockController(
+            holdDuration: HoldChordTracker.defaultHoldDuration
+        )
         do {
             try controller.start(options: options) { [weak self] in
                 Task { @MainActor [weak self] in

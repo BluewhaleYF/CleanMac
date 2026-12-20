@@ -10,6 +10,7 @@ public struct HoldChordTracker: Equatable {
     /// The virtual key code for Escape on a US keyboard; macOS uses the same
     /// virtual key code for Escape across keyboard layouts.
     public static let escapeKeyCode: CGKeyCode = 53
+    public static let defaultHoldDuration: TimeInterval = 2.0
 
     public let holdDuration: TimeInterval
     public private(set) var isEscapeDown = false
@@ -17,7 +18,7 @@ public struct HoldChordTracker: Equatable {
     public private(set) var chordStartedAt: TimeInterval?
     public private(set) var hasTriggeredExit = false
 
-    public init(holdDuration: TimeInterval = 1.5) {
+    public init(holdDuration: TimeInterval = HoldChordTracker.defaultHoldDuration) {
         precondition(holdDuration > 0, "holdDuration must be positive")
         self.holdDuration = holdDuration
     }

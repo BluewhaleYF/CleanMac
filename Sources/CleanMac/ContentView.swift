@@ -21,7 +21,7 @@ struct ContentView: View {
             .accessibilityLabel(model.isCleaning ? "清洁中" : "开始清洁")
             .accessibilityHint(
                 model.isCleaning
-                    ? "已进入清洁模式。按住 Command 加 Esc 一点五秒退出。"
+                    ? "已进入清洁模式。按住 Command 加 Esc 两秒退出。"
                     : "按所选项目开始清洁"
             )
 
@@ -48,38 +48,39 @@ struct ContentView: View {
 private struct OptionsView: View {
     @ObservedObject var model: CleanModeModel
 
+    private let screenExplanation = "勾选并开始清洁后，所有屏幕都会显示全屏黑色遮罩；若 Mac 支持触摸屏，还会同时禁用触摸屏触控。"
+
     var body: some View {
-        VStack(spacing: 7) {
-            HStack(spacing: 14) {
-                Text("清洁时禁用")
-                    .font(.system(size: 13))
-                    .foregroundStyle(.secondary)
+        HStack(spacing: 14) {
+            Text("清洁时禁用")
+                .font(.system(size: 13))
+                .foregroundStyle(.secondary)
 
-                Toggle("键盘", isOn: $model.disableKeyboard)
-                    .accessibilityIdentifier("disableKeyboardToggle")
-                    .help("禁用键盘输入（包括媒体键）")
+            Toggle("键盘", isOn: $model.disableKeyboard)
+                .accessibilityIdentifier("disableKeyboardToggle")
+                .help("禁用键盘输入（包括媒体键）")
 
-                Toggle("触控板", isOn: $model.disableTrackpad)
-                    .accessibilityIdentifier("disableTrackpadToggle")
-                    .help("禁用触控板、鼠标和滚轮输入")
+            Toggle("触控板", isOn: $model.disableTrackpad)
+                .accessibilityIdentifier("disableTrackpadToggle")
+                .help("禁用触控板、鼠标和滚轮输入")
 
+            HStack(spacing: 4) {
                 Toggle("屏幕", isOn: $model.disableScreen)
                     .accessibilityIdentifier("disableScreenToggle")
-                    .help(
-                        model.supportsTouchscreen
-                            ? "清洁期间显示全屏黑色遮罩，并同时禁用触摸屏触控输入"
-                            : "清洁期间显示全屏黑色遮罩"
-                    )
-            }
-            .toggleStyle(.checkbox)
-            .font(.system(size: 13))
-            .disabled(model.isCleaning)
 
-            Text("屏幕遮罩会覆盖所有屏幕；在支持触摸屏的机型上还会同时禁用触摸屏触控。")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                Image(systemName: "questionmark.circle")
+                    .font(.system(size: 12.5, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .padding(2)
+                    .contentShape(Circle())
+                    .help(screenExplanation)
+                    .accessibilityLabel(screenExplanation)
+                    .accessibilityIdentifier("screenOptionHelp")
+            }
         }
-        .animation(.easeInOut(duration: 0.15), value: model.supportsTouchscreen)
+        .toggleStyle(.checkbox)
+        .font(.system(size: 13))
+        .disabled(model.isCleaning)
     }
 }
 
@@ -99,7 +100,7 @@ struct ExitHintView: View {
                     Text("⌘ Command + Esc")
                         .fontWeight(.medium)
                         .foregroundStyle(.primary)
-                    Text(" 约 1.5 秒退出")
+                    Text(" 约 2 秒退出")
                 }
                 .font(.system(size: 13))
                 .foregroundStyle(.secondary)
@@ -114,8 +115,8 @@ struct ExitHintView: View {
             .accessibilityLabel("退出方式")
             .accessibilityValue(
                 isCleaning
-                    ? "按住 Command 加 Esc 一点五秒退出。进度百分之 \(Int(clampedProgress * 100))。"
-                    : "开始清洁后，按住 Command 加 Esc 一点五秒退出。"
+                    ? "按住 Command 加 Esc 两秒退出。进度百分之 \(Int(clampedProgress * 100))。"
+                    : "开始清洁后，按住 Command 加 Esc 两秒退出。"
             )
         }
     }

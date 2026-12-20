@@ -48,7 +48,7 @@ public final class InputLockController {
     ///   - holdDuration: How long Command + Esc must stay held to exit.
     ///   - now: A monotonic clock, injectable for tests.
     public init(
-        holdDuration: TimeInterval = 1.5,
+        holdDuration: TimeInterval = HoldChordTracker.defaultHoldDuration,
         now: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
     ) {
         self.now = now
