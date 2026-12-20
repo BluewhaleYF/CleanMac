@@ -1,6 +1,7 @@
 #!/bin/bash
 
-# Builds a universal, ad-hoc signed CleanMac.app next to the project folder.
+# Builds a universal, ad-hoc signed CleanMac.app and a minimal CleanMac.dmg
+# (CleanMac.app + Applications shortcut) next to the project folder.
 # Usage:
 #   ./Scripts/build-app.sh [output-directory]
 # Set SKIP_TESTS=1 to skip the unit-test pass while iterating on the UI.
@@ -12,12 +13,18 @@ if ! command -v swift >/dev/null 2>&1; then
     exit 1
 fi
 
+if ! command -v hdiutil >/dev/null 2>&1; then
+    echo "error: hdiutil is not available. This build script must run on macOS." >&2
+    exit 1
+fi
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 OUTPUT_DIR="${1:-$(cd "${PROJECT_DIR}/.." && pwd)}"
 mkdir -p "${OUTPUT_DIR}"
 OUTPUT_DIR="$(cd "${OUTPUT_DIR}" && pwd)"
 APP_PATH="${OUTPUT_DIR}/CleanMac.app"
+DMG_PATH="${OUTPUT_DIR}/CleanMac.dmg"
 BUILD_DIR="${PROJECT_DIR}/.build"
 
 mkdir -p "${BUILD_DIR}/caches/clang" "${BUILD_DIR}/caches/modules" \
@@ -74,10 +81,26 @@ if [[ -e "${APP_PATH}" ]]; then
     rm -rf "${APP_PATH}"
 fi
 mv "${APP_STAGE}" "${APP_PATH}"
+
+echo "==> Building minimal DMG"
+DMG_STAGE="${STAGE_DIR}/dmg"
+mkdir -p "${DMG_STAGE}"
+ditto "${APP_PATH}" "${DMG_STAGE}/CleanMac.app"
+ln -s /Applications "${DMG_STAGE}/Applications"
+DMG_TEMP="${STAGE_DIR}/CleanMac.dmg"
+hdiutil create -quiet -volname "CleanMac" -srcfolder "${DMG_STAGE}" \
+    -ov -format UDZO "${DMG_TEMP}"
+hdiutil verify "${DMG_TEMP}"
+
+if [[ -e "${DMG_PATH}" ]]; then
+    rm -f "${DMG_PATH}"
+fi
+mv "${DMG_TEMP}" "${DMG_PATH}"
+rm -rf "${STAGE_DIR}"
 trap - EXIT
-rmdir "${STAGE_DIR}"
 
 echo "==> Done"
 echo "App: ${APP_PATH}"
+echo "DMG: ${DMG_PATH}"
 file "${APP_PATH}/Contents/MacOS/CleanMac"
 lipo -info "${APP_PATH}/Contents/MacOS/CleanMac"

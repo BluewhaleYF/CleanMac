@@ -13,9 +13,11 @@ CleanMac 是一款基于 Swift 开发的原生 macOS 小工具：清洁前可以
 
 ### 一键下载
 
-**[⬇️ 点击下载 CleanMac.app.zip](https://github.com/BluewhaleYF/CleanMac/releases/latest/download/CleanMac.app.zip)**
+**[⬇️ 点击下载 CleanMac.dmg](https://github.com/BluewhaleYF/CleanMac/releases/latest/download/CleanMac.dmg)**
 
-下载后解压，将 `CleanMac.app` 拖入“应用程序”文件夹，然后双击打开。
+下载后双击打开 `CleanMac.dmg`，将 `CleanMac.app` 拖到 `Applications` 快捷方式上，推出磁盘映像后再打开应用。磁盘映像内只有 `CleanMac.app` 和 `Applications` 快捷方式。
+
+也提供 [CleanMac.app.zip](https://github.com/BluewhaleYF/CleanMac/releases/latest/download/CleanMac.app.zip) 作为备用下载。
 
 ### 软件要求
 
