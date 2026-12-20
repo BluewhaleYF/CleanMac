@@ -74,9 +74,22 @@ printf 'APPL????' > "${APP_STAGE}/Contents/PkgInfo"
 
 plutil -lint "${APP_STAGE}/Contents/Info.plist" >/dev/null
 
-echo "==> Signing ad-hoc"
-codesign --force --sign - --identifier "com.scophire.CleanMac" "${APP_STAGE}"
+echo "==> Signing ad-hoc with a stable designated requirement"
+# An ad-hoc signature otherwise derives its designated requirement from the
+# build's CDHash. That changes on every build, so macOS treats each update as
+# a different app and TCC forgets Input Monitoring / Accessibility grants.
+# Pinning the requirement to the bundle identifier keeps the app's identity
+# stable across builds so the grants survive updates.
+SIGNING_REQUIREMENT='designated => identifier "com.scophire.CleanMac"'
+codesign --force --sign - --identifier "com.scophire.CleanMac" \
+    --requirements "=${SIGNING_REQUIREMENT}" "${APP_STAGE}"
 codesign --verify --deep --strict --verbose=2 "${APP_STAGE}"
+
+EMBEDDED_REQUIREMENT="$(codesign -d -r- "${APP_STAGE}" 2>/dev/null)"
+if [[ "${EMBEDDED_REQUIREMENT}" != "${SIGNING_REQUIREMENT}" ]]; then
+    echo "error: unexpected designated requirement: ${EMBEDDED_REQUIREMENT}" >&2
+    exit 1
+fi
 
 if [[ -e "${APP_PATH}" ]]; then
     rm -rf "${APP_PATH}"
