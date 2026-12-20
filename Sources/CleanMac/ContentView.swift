@@ -48,26 +48,21 @@ struct ContentView: View {
 }
 
 private struct AttributionView: View {
-    private let developerURL = URL(string: "https://github.com/BluewhaleYF")!
-    private let repositoryURL = URL(string: "https://github.com/BluewhaleYF/CleanMac")!
+    private var version: String {
+        Bundle.main.object(
+            forInfoDictionaryKey: "CFBundleShortVersionString"
+        ) as? String ?? ""
+    }
 
     var body: some View {
-        HStack(spacing: 4) {
-            Text("开发者：")
-                .foregroundStyle(.secondary)
-
-            Link("BluewhaleYF", destination: developerURL)
-                .help("打开开发者 BluewhaleYF 的 GitHub 主页")
-                .accessibilityIdentifier("developerLink")
-
-            Text("·")
-                .foregroundStyle(.secondary)
-
-            Link("GitHub", destination: repositoryURL)
-                .help("打开 CleanMac 的 GitHub 仓库")
-                .accessibilityIdentifier("repositoryLink")
+        VStack(spacing: 2) {
+            Text(version)
+                .accessibilityLabel("版本 \(version)")
+            Text("Copyright © 2026-2027 BluewhaleYF")
         }
-        .font(.system(size: 11))
+        .font(.system(size: 10.5))
+        .foregroundStyle(.secondary)
+        .multilineTextAlignment(.center)
     }
 }
 

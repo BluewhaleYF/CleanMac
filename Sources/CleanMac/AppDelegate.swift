@@ -117,25 +117,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc private func showAboutPanel() {
         let font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-        let credits = NSMutableAttributedString()
-        credits.append(
-            NSAttributedString(
-                string: "开发者：BluewhaleYF\n",
-                attributes: [.font: font]
-            )
+        let credits = NSMutableAttributedString(
+            string: "Copyright © 2026-2027 BluewhaleYF\nLicensed under the MIT License.\n",
+            attributes: [.font: font]
         )
         credits.append(
             NSAttributedString(
-                string: "GitHub：github.com/BluewhaleYF/CleanMac\n",
+                string: "GitHub 仓库",
                 attributes: [
                     .font: font,
                     .link: URL(string: "https://github.com/BluewhaleYF/CleanMac")!
                 ]
             )
         )
+        credits.append(NSAttributedString(string: "  ", attributes: [.font: font]))
         credits.append(
             NSAttributedString(
-                string: "MIT License",
+                string: "MIT 协议原文",
                 attributes: [
                     .font: font,
                     .link: URL(string: "https://github.com/BluewhaleYF/CleanMac/blob/main/LICENSE")!
