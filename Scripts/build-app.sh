@@ -1,0 +1,83 @@
+#!/bin/bash
+
+# Builds a universal, ad-hoc signed CleanMac.app next to the project folder.
+# Usage:
+#   ./Scripts/build-app.sh [output-directory]
+# Set SKIP_TESTS=1 to skip the unit-test pass while iterating on the UI.
+
+set -euo pipefail
+
+if ! command -v swift >/dev/null 2>&1; then
+    echo "error: Swift is not installed. Install Xcode or the Swift toolchain." >&2
+    exit 1
+fi
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+OUTPUT_DIR="${1:-$(cd "${PROJECT_DIR}/.." && pwd)}"
+mkdir -p "${OUTPUT_DIR}"
+OUTPUT_DIR="$(cd "${OUTPUT_DIR}" && pwd)"
+APP_PATH="${OUTPUT_DIR}/CleanMac.app"
+BUILD_DIR="${PROJECT_DIR}/.build"
+
+mkdir -p "${BUILD_DIR}/caches/clang" "${BUILD_DIR}/caches/modules" \
+    "${BUILD_DIR}/caches/swiftpm" "${BUILD_DIR}/caches/config" \
+    "${BUILD_DIR}/caches/security"
+
+# Keep compiler caches inside the project so the script also works when the
+# user's Library caches are unavailable (for example in a sandboxed runner).
+export CLANG_MODULE_CACHE_PATH="${BUILD_DIR}/caches/clang"
+export SWIFTPM_MODULECACHE_OVERRIDE="${BUILD_DIR}/caches/modules"
+
+SWIFTPM_OPTIONS=(
+    --disable-sandbox
+    --scratch-path "${BUILD_DIR}"
+    --cache-path "${BUILD_DIR}/caches/swiftpm"
+    --config-path "${BUILD_DIR}/caches/config"
+    --security-path "${BUILD_DIR}/caches/security"
+)
+
+cd "${PROJECT_DIR}"
+
+if [[ "${SKIP_TESTS:-0}" != "1" ]]; then
+    echo "==> Running unit tests"
+    swift test "${SWIFTPM_OPTIONS[@]}"
+fi
+
+echo "==> Building release binary (arm64 + x86_64)"
+swift build -c release --arch arm64 --arch x86_64 "${SWIFTPM_OPTIONS[@]}"
+BIN_DIR="$(swift build -c release --arch arm64 --arch x86_64 "${SWIFTPM_OPTIONS[@]}" --show-bin-path 2>/dev/null | tail -n 1)"
+BIN_PATH="${BIN_DIR}/CleanMac"
+
+if [[ ! -x "${BIN_PATH}" ]]; then
+    echo "error: Built executable was not found at ${BIN_PATH}" >&2
+    exit 1
+fi
+
+echo "==> Assembling CleanMac.app"
+STAGE_DIR="$(mktemp -d "${OUTPUT_DIR}/.CleanMac-build.XXXXXX")"
+trap 'rm -rf "${STAGE_DIR}"' EXIT
+APP_STAGE="${STAGE_DIR}/CleanMac.app"
+mkdir -p "${APP_STAGE}/Contents/MacOS" "${APP_STAGE}/Contents/Resources"
+install -m 755 "${BIN_PATH}" "${APP_STAGE}/Contents/MacOS/CleanMac"
+install -m 644 "${PROJECT_DIR}/Resources/Info.plist" "${APP_STAGE}/Contents/Info.plist"
+install -m 644 "${PROJECT_DIR}/Resources/AppIcon.icns" "${APP_STAGE}/Contents/Resources/AppIcon.icns"
+printf 'APPL????' > "${APP_STAGE}/Contents/PkgInfo"
+
+plutil -lint "${APP_STAGE}/Contents/Info.plist" >/dev/null
+
+echo "==> Signing ad-hoc"
+codesign --force --sign - --identifier "com.scophire.CleanMac" "${APP_STAGE}"
+codesign --verify --deep --strict --verbose=2 "${APP_STAGE}"
+
+if [[ -e "${APP_PATH}" ]]; then
+    rm -rf "${APP_PATH}"
+fi
+mv "${APP_STAGE}" "${APP_PATH}"
+trap - EXIT
+rmdir "${STAGE_DIR}"
+
+echo "==> Done"
+echo "App: ${APP_PATH}"
+file "${APP_PATH}/Contents/MacOS/CleanMac"
+lipo -info "${APP_PATH}/Contents/MacOS/CleanMac"

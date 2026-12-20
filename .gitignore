@@ -1,0 +1,6 @@
+.build/
+.build-support/
+.preview-output/
+.DS_Store
+*.xcuserstate
+xcuserdata/
