@@ -69,6 +69,7 @@ mkdir -p "${APP_STAGE}/Contents/MacOS" "${APP_STAGE}/Contents/Resources"
 install -m 755 "${BIN_PATH}" "${APP_STAGE}/Contents/MacOS/CleanMac"
 install -m 644 "${PROJECT_DIR}/Resources/Info.plist" "${APP_STAGE}/Contents/Info.plist"
 install -m 644 "${PROJECT_DIR}/Resources/AppIcon.icns" "${APP_STAGE}/Contents/Resources/AppIcon.icns"
+install -m 644 "${PROJECT_DIR}/LICENSE" "${APP_STAGE}/Contents/Resources/LICENSE"
 printf 'APPL????' > "${APP_STAGE}/Contents/PkgInfo"
 
 plutil -lint "${APP_STAGE}/Contents/Info.plist" >/dev/null

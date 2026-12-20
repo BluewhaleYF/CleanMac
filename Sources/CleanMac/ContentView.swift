@@ -31,6 +31,8 @@ struct ContentView: View {
                 isCleaning: model.isCleaning,
                 progress: model.currentExitProgress
             )
+
+            AttributionView()
         }
         .padding(.horizontal, 24)
         .frame(width: 420, height: 240)
@@ -42,6 +44,30 @@ struct ContentView: View {
     /// follow the user's system appearance and accent color automatically.
     private var backgroundColor: Color {
         colorScheme == .dark ? Color(nsColor: .windowBackgroundColor) : .white
+    }
+}
+
+private struct AttributionView: View {
+    private let developerURL = URL(string: "https://github.com/BluewhaleYF")!
+    private let repositoryURL = URL(string: "https://github.com/BluewhaleYF/CleanMac")!
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text("开发者：")
+                .foregroundStyle(.secondary)
+
+            Link("BluewhaleYF", destination: developerURL)
+                .help("打开开发者 BluewhaleYF 的 GitHub 主页")
+                .accessibilityIdentifier("developerLink")
+
+            Text("·")
+                .foregroundStyle(.secondary)
+
+            Link("GitHub", destination: repositoryURL)
+                .help("打开 CleanMac 的 GitHub 仓库")
+                .accessibilityIdentifier("repositoryLink")
+        }
+        .font(.system(size: 11))
     }
 }
 

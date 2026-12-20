@@ -7,6 +7,8 @@
 
 CleanMac 是一款基于 Swift 开发的原生 macOS 小工具：清洁前可以按需勾选要禁用的项目——键盘、触控板或屏幕。在支持触摸屏的 PROLED XDR 款 MacBook Pro 上，选中屏幕时还会同时禁用触摸屏触控。选中项目后点击最上方的「开始清洁」，就能放心擦拭而不误触。界面极简，浅色/深色外观自动跟随系统。清洁完成后，按住 **Command + Esc** 约 2 秒即可退出。
 
+本项目采用 [MIT 许可证](LICENSE)，开发者：[BluewhaleYF](https://github.com/BluewhaleYF)。主界面底部和「关于 CleanMac」中也可以找到开发者及 GitHub 链接。
+
 ![CleanMac 界面](Docs/screenshot-idle.png)
 
 ## 2. 下载方法与软件要求

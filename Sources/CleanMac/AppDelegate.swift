@@ -80,11 +80,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let appMenu = NSMenu(title: "CleanMac")
         appMenuItem.submenu = appMenu
 
-        appMenu.addItem(
+        let aboutItem = appMenu.addItem(
             withTitle: "关于 CleanMac",
-            action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
+            action: #selector(showAboutPanel),
             keyEquivalent: ""
         )
+        aboutItem.target = self
         appMenu.addItem(.separator())
         appMenu.addItem(
             withTitle: "隐藏 CleanMac",
@@ -112,5 +113,38 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         )
 
         return mainMenu
+    }
+
+    @objc private func showAboutPanel() {
+        let font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
+        let credits = NSMutableAttributedString()
+        credits.append(
+            NSAttributedString(
+                string: "开发者：BluewhaleYF\n",
+                attributes: [.font: font]
+            )
+        )
+        credits.append(
+            NSAttributedString(
+                string: "GitHub：github.com/BluewhaleYF/CleanMac\n",
+                attributes: [
+                    .font: font,
+                    .link: URL(string: "https://github.com/BluewhaleYF/CleanMac")!
+                ]
+            )
+        )
+        credits.append(
+            NSAttributedString(
+                string: "MIT License",
+                attributes: [
+                    .font: font,
+                    .link: URL(string: "https://github.com/BluewhaleYF/CleanMac/blob/main/LICENSE")!
+                ]
+            )
+        )
+
+        NSApp.orderFrontStandardAboutPanel(
+            options: [NSApplication.AboutPanelOptionKey.credits: credits]
+        )
     }
 }
