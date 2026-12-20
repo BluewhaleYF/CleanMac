@@ -1,17 +1,30 @@
 import AppKit
+import CleanMacKit
 import SwiftUI
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    private let settings = AppSettings()
     private var window: NSWindow?
+    private var settingsWindow: NSWindow?
     private var model: CleanModeModel?
+    private var languageObserver: NSObjectProtocol?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = makeMainMenu()
+        languageObserver = NotificationCenter.default.addObserver(
+            forName: AppSettings.languageDidChangeNotification,
+            object: settings,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.applyLanguageToChrome()
+            }
+        }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let model = CleanModeModel()
+        let model = CleanModeModel(settings: settings)
         self.model = model
 
         let window = NSWindow(
@@ -24,7 +37,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.isReleasedWhenClosed = false
         window.collectionBehavior = [.fullScreenNone]
 
-        let hostingView = NSHostingView(rootView: ContentView(model: model))
+        let hostingView = NSHostingView(
+            rootView: ContentView(model: model, settings: settings)
+        )
         hostingView.frame = NSRect(x: 0, y: 0, width: 420, height: 240)
         hostingView.autoresizingMask = [.width, .height]
         window.contentView = hostingView
@@ -42,6 +57,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        if let languageObserver {
+            NotificationCenter.default.removeObserver(languageObserver)
+        }
+        languageObserver = nil
         model?.shutdown()
         model = nil
     }
@@ -50,7 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         _ sender: NSApplication,
         hasVisibleWindows flag: Bool
     ) -> Bool {
-        if !flag {
+        if !(window?.isVisible ?? false) {
             window?.makeKeyAndOrderFront(nil)
         }
         return true
@@ -71,7 +90,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
+    /// Rebuilds the AppKit-owned chrome after the in-app language changes.
+    private func applyLanguageToChrome() {
+        NSApp.mainMenu = makeMainMenu()
+        settingsWindow?.title = settings.language.text(.settingsWindowTitle)
+    }
+
     private func makeMainMenu() -> NSMenu {
+        let language = settings.language
         let mainMenu = NSMenu(title: "Main Menu")
 
         let appMenuItem = NSMenuItem()
@@ -81,33 +107,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         appMenuItem.submenu = appMenu
 
         let aboutItem = appMenu.addItem(
-            withTitle: "关于 CleanMac",
+            withTitle: language.text(.aboutCleanMac),
             action: #selector(showAboutPanel),
             keyEquivalent: ""
         )
         aboutItem.target = self
         appMenu.addItem(.separator())
+
+        let settingsItem = appMenu.addItem(
+            withTitle: language.text(.settingsMenuItem),
+            action: #selector(showSettings),
+            keyEquivalent: ","
+        )
+        settingsItem.target = self
+        appMenu.addItem(.separator())
+
         appMenu.addItem(
-            withTitle: "隐藏 CleanMac",
+            withTitle: language.text(.hideCleanMac),
             action: #selector(NSApplication.hide(_:)),
             keyEquivalent: "h"
         )
 
         let hideOthersItem = appMenu.addItem(
-            withTitle: "隐藏其他",
+            withTitle: language.text(.hideOthers),
             action: #selector(NSApplication.hideOtherApplications(_:)),
             keyEquivalent: "h"
         )
         hideOthersItem.keyEquivalentModifierMask = [.command, .option]
 
         appMenu.addItem(
-            withTitle: "全部显示",
+            withTitle: language.text(.showAll),
             action: #selector(NSApplication.unhideAllApplications(_:)),
             keyEquivalent: ""
         )
         appMenu.addItem(.separator())
         appMenu.addItem(
-            withTitle: "退出 CleanMac",
+            withTitle: language.text(.quitCleanMac),
             action: #selector(NSApplication.terminate(_:)),
             keyEquivalent: "q"
         )
@@ -115,15 +150,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return mainMenu
     }
 
+    /// Opens the single-window Settings scene. The window is created lazily
+    /// and kept around so reopening it keeps its position.
+    @objc private func showSettings() {
+        if settingsWindow == nil {
+            let window = NSWindow(
+                contentRect: NSRect(origin: .zero, size: SettingsView.size),
+                styleMask: [.titled, .closable],
+                backing: .buffered,
+                defer: false
+            )
+            window.title = settings.language.text(.settingsWindowTitle)
+            window.isReleasedWhenClosed = false
+            window.collectionBehavior = [.fullScreenNone]
+            window.tabbingMode = .disallowed
+
+            let hostingView = NSHostingView(rootView: SettingsView(settings: settings))
+            hostingView.frame = NSRect(origin: .zero, size: SettingsView.size)
+            hostingView.autoresizingMask = [.width, .height]
+            window.contentView = hostingView
+            window.center()
+            settingsWindow = window
+        }
+
+        settingsWindow?.makeKeyAndOrderFront(nil)
+        activateApplication()
+    }
+
     @objc private func showAboutPanel() {
+        let language = settings.language
         let font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
         let credits = NSMutableAttributedString(
-            string: "Copyright © 2026-2027 BluewhaleYF\nLicensed under the MIT License.\n",
+            string: "Copyright © 2026-2027 BluewhaleYF\n\(language.text(.aboutLicenseLine))\n",
             attributes: [.font: font]
         )
         credits.append(
             NSAttributedString(
-                string: "仓库",
+                string: language.text(.aboutRepository),
                 attributes: [
                     .font: font,
                     .link: URL(string: "https://github.com/BluewhaleYF/CleanMac")!
@@ -133,7 +196,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         credits.append(NSAttributedString(string: "  ", attributes: [.font: font]))
         credits.append(
             NSAttributedString(
-                string: "许可证",
+                string: language.text(.aboutLicense),
                 attributes: [
                     .font: font,
                     .link: URL(string: "https://github.com/BluewhaleYF/CleanMac/blob/main/LICENSE")!

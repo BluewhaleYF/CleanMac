@@ -1,9 +1,13 @@
 import AppKit
+import CleanMacKit
 import SwiftUI
 
 struct ContentView: View {
     @ObservedObject var model: CleanModeModel
+    @ObservedObject var settings: AppSettings
     @Environment(\.colorScheme) private var colorScheme
+
+    private var language: AppLanguage { settings.language }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -11,7 +15,7 @@ struct ContentView: View {
 
             VStack(spacing: 18) {
                 Button(action: model.beginCleaning) {
-                    Text(model.isCleaning ? "清洁中…" : "开始清洁")
+                    Text(language.text(model.isCleaning ? .cleaning : .startCleaning))
                         .font(.system(size: 15, weight: .medium))
                         .frame(minWidth: 132)
                 }
@@ -19,26 +23,33 @@ struct ContentView: View {
                 .controlSize(.large)
                 .keyboardShortcut(.defaultAction)
                 .disabled(model.isCleaning || !model.hasSelectedTargets)
-                .help(model.hasSelectedTargets ? "开始清洁" : "请至少选择一个要禁用的项目")
+                .help(
+                    language.text(
+                        model.hasSelectedTargets ? .startCleaningHelp : .selectAtLeastOneHelp
+                    )
+                )
                 .accessibilityIdentifier("startCleaningButton")
-                .accessibilityLabel(model.isCleaning ? "清洁中" : "开始清洁")
+                .accessibilityLabel(language.text(model.isCleaning ? .cleaning : .startCleaning))
                 .accessibilityHint(
-                    model.isCleaning
-                        ? "已进入清洁模式。按住 Command 加 Esc 两秒退出。"
-                        : "按所选项目开始清洁"
+                    language.text(
+                        model.isCleaning
+                            ? .cleaningAccessibilityHint
+                            : .startCleaningAccessibilityHint
+                    )
                 )
 
-                OptionsView(model: model)
+                OptionsView(model: model, language: language)
 
                 ExitHintView(
                     isCleaning: model.isCleaning,
+                    language: language,
                     progress: model.currentExitProgress
                 )
             }
 
             Spacer(minLength: 0)
 
-            AttributionView()
+            AttributionView(language: language)
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 10)
@@ -55,6 +66,8 @@ struct ContentView: View {
 }
 
 private struct AttributionView: View {
+    let language: AppLanguage
+
     private var version: String {
         Bundle.main.object(
             forInfoDictionaryKey: "CFBundleShortVersionString"
@@ -64,7 +77,9 @@ private struct AttributionView: View {
     var body: some View {
         VStack(spacing: 2) {
             Text("v\(version)")
-                .accessibilityLabel("版本 v\(version)")
+                .accessibilityLabel(
+                    String(format: language.text(.versionLabel), version)
+                )
             Text("Copyright © 2026-2027 BluewhaleYF")
         }
         .font(.system(size: 10.5))
@@ -75,21 +90,20 @@ private struct AttributionView: View {
 
 private struct OptionsView: View {
     @ObservedObject var model: CleanModeModel
-
-    private let screenExplanation = "勾选并开始清洁后，所有屏幕都会显示全屏黑色遮罩；若 Mac 支持触摸屏，还会同时禁用触摸屏触控。"
+    let language: AppLanguage
 
     var body: some View {
         HStack(spacing: 14) {
-            Text("清洁时禁用")
+            Text(language.text(.optionsTitle))
                 .font(.system(size: 13))
                 .foregroundStyle(.secondary)
 
-            Toggle("键盘", isOn: $model.disableKeyboard)
+            Toggle(language.text(.keyboardOption), isOn: $model.disableKeyboard)
                 .accessibilityIdentifier("disableKeyboardToggle")
-                .help("禁用键盘输入（包括媒体键）")
+                .help(language.text(.keyboardExplanation))
 
             HStack(spacing: 4) {
-                Toggle("屏幕", isOn: $model.disableScreen)
+                Toggle(language.text(.screenOption), isOn: $model.disableScreen)
                     .accessibilityIdentifier("disableScreenToggle")
 
                 Image(systemName: "questionmark.circle")
@@ -97,8 +111,8 @@ private struct OptionsView: View {
                     .foregroundStyle(.secondary)
                     .padding(2)
                     .contentShape(Circle())
-                    .help(screenExplanation)
-                    .accessibilityLabel(screenExplanation)
+                    .help(language.text(.screenExplanation))
+                    .accessibilityLabel(language.text(.screenExplanation))
                     .accessibilityIdentifier("screenOptionHelp")
             }
         }
@@ -110,6 +124,7 @@ private struct OptionsView: View {
 
 struct ExitHintView: View {
     let isCleaning: Bool
+    let language: AppLanguage
     let progress: () -> Double
 
     var body: some View {
@@ -119,11 +134,11 @@ struct ExitHintView: View {
             let clampedProgress = min(max(progress(), 0), 1)
 
             HStack(spacing: 0) {
-                Text("退出方式：按住 ")
+                Text(language.text(.exitHintPrefix) + " ")
                 Text("⌘ Command + Esc")
                     .fontWeight(.medium)
                     .foregroundStyle(.primary)
-                Text(" 约 2 秒退出")
+                Text(" " + language.text(.exitHintSuffix))
             }
             .font(.system(size: 13))
             .foregroundStyle(.secondary)
@@ -138,11 +153,14 @@ struct ExitHintView: View {
                     .accessibilityHidden(true)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("退出方式")
+            .accessibilityLabel(language.text(.exitAccessibilityLabel))
             .accessibilityValue(
                 isCleaning
-                    ? "按住 Command 加 Esc 两秒退出。进度百分之 \(Int(clampedProgress * 100))。"
-                    : "开始清洁后，按住 Command 加 Esc 两秒退出。"
+                    ? String(
+                        format: language.text(.exitAccessibilityCleaningValue),
+                        Int(clampedProgress * 100)
+                    )
+                    : language.text(.exitAccessibilityIdleValue)
             )
         }
     }

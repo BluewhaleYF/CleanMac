@@ -9,15 +9,17 @@ import SwiftUI
 final class ScreenCurtainController {
     private var windows: [NSWindow] = []
     private var model: CleanModeModel?
+    private var settings: AppSettings?
     private var screenChangeObserver: NSObjectProtocol?
 
     var isActive: Bool {
         !windows.isEmpty
     }
 
-    func start(for model: CleanModeModel) {
+    func start(for model: CleanModeModel, settings: AppSettings) {
         guard !isActive else { return }
         self.model = model
+        self.settings = settings
         rebuildWindows()
 
         screenChangeObserver = NotificationCenter.default.addObserver(
@@ -38,11 +40,12 @@ final class ScreenCurtainController {
         screenChangeObserver = nil
         closeWindows()
         model = nil
+        settings = nil
     }
 
     private func rebuildWindows() {
         closeWindows()
-        guard let model else { return }
+        guard let model, let settings else { return }
 
         for screen in NSScreen.screens {
             let window = CurtainWindow(
@@ -69,7 +72,7 @@ final class ScreenCurtainController {
             window.tabbingMode = .disallowed
             window.isMovable = false
             window.contentView = NSHostingView(
-                rootView: ScreenCurtainView(model: model)
+                rootView: ScreenCurtainView(model: model, settings: settings)
             )
             window.orderFrontRegardless()
             windows.append(window)
@@ -97,12 +100,17 @@ private final class CurtainWindow: NSWindow {
 
 private struct ScreenCurtainView: View {
     @ObservedObject var model: CleanModeModel
+    @ObservedObject var settings: AppSettings
 
     var body: some View {
         ZStack(alignment: .bottom) {
             Color.black
 
-            ExitHintView(isCleaning: true, progress: model.currentExitProgress)
+            ExitHintView(
+                isCleaning: true,
+                language: settings.language,
+                progress: model.currentExitProgress
+            )
                 .opacity(0.85)
                 .padding(.bottom, 48)
         }

@@ -17,12 +17,14 @@ final class CleanModeModel: ObservableObject {
 
     let supportsTouchscreen: Bool
 
+    private let settings: AppSettings
     private let screenCurtain = ScreenCurtainController()
     private var inputLock: InputLockController?
     private var cleaningActivity: NSObjectProtocol?
     private var isPresentingAlert = false
 
-    init(supportsTouchscreen: Bool? = nil) {
+    init(settings: AppSettings, supportsTouchscreen: Bool? = nil) {
+        self.settings = settings
         self.supportsTouchscreen = supportsTouchscreen
             ?? TouchscreenSupport.isCurrentMacSupported()
     }
@@ -75,7 +77,7 @@ final class CleanModeModel: ObservableObject {
         phase = .cleaning
         keepAwakeWhileCleaning()
         if screenShouldBeLocked {
-            screenCurtain.start(for: self)
+            screenCurtain.start(for: self, settings: settings)
         }
     }
 
@@ -142,18 +144,13 @@ final class CleanModeModel: ObservableObject {
         isPresentingAlert = true
         defer { isPresentingAlert = false }
 
+        let language = settings.language
         let alert = NSAlert()
         alert.alertStyle = .informational
-        alert.messageText = "开启“输入监控”权限"
-        alert.informativeText = """
-        CleanMac 需要读取键盘等输入事件，才能在清洁时拦截它们。CleanMac 不会记录、保存或发送你的输入。
-
-        请前往“系统设置”→“隐私与安全性”→“输入监控”，打开 CleanMac 的开关，然后回到这里再次点击“开始清洁”。如果列表中没有 CleanMac，请点按列表下方的“+”添加。
-
-        完成后，CleanMac 还会引导你开启另一项输入权限。
-        """
-        alert.addButton(withTitle: "打开系统设置")
-        alert.addButton(withTitle: "稍后")
+        alert.messageText = language.text(.inputMonitoringAlertTitle)
+        alert.informativeText = language.text(.inputMonitoringAlertMessage)
+        alert.addButton(withTitle: language.text(.openSystemSettings))
+        alert.addButton(withTitle: language.text(.later))
         alert.buttons.last?.keyEquivalent = "\u{1b}"
 
         if alert.runModal() == .alertFirstButtonReturn {
@@ -167,12 +164,16 @@ final class CleanModeModel: ObservableObject {
         isPresentingAlert = true
         defer { isPresentingAlert = false }
 
+        let language = settings.language
         let alert = NSAlert()
         alert.alertStyle = .informational
-        alert.messageText = "开启“\(postEventPermissionName)”权限"
+        alert.messageText = String(
+            format: language.text(.permissionPromptTitle),
+            postEventPermissionName
+        )
         alert.informativeText = postEventPermissionInstructions
-        alert.addButton(withTitle: "打开系统设置")
-        alert.addButton(withTitle: "稍后")
+        alert.addButton(withTitle: language.text(.openSystemSettings))
+        alert.addButton(withTitle: language.text(.later))
         alert.buttons.last?.keyEquivalent = "\u{1b}"
 
         if alert.runModal() == .alertFirstButtonReturn {
@@ -182,18 +183,15 @@ final class CleanModeModel: ObservableObject {
     }
 
     private func presentStartFailureAlert(_ error: Error) {
+        let language = settings.language
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = "无法启动清洁模式"
-        alert.informativeText = """
-        macOS 没有允许 CleanMac 拦截输入。请确认以下两项权限都已开启：
-
-        • 输入监控
-        • \(postEventPermissionName)
-
-        可以在“系统设置”→“隐私与安全性”中检查，然后再次点击“开始清洁”。
-        """
-        alert.addButton(withTitle: "好")
+        alert.messageText = language.text(.startFailureAlertTitle)
+        alert.informativeText = String(
+            format: language.text(.startFailureAlertMessage),
+            postEventPermissionName
+        )
+        alert.addButton(withTitle: language.text(.ok))
         alert.runModal()
     }
 
@@ -222,34 +220,26 @@ final class CleanModeModel: ObservableObject {
     }
 
     private var postEventPermissionName: String {
+        let language = settings.language
         let version = operatingSystemVersion
         if usesAppProtectionOverrideFlow {
-            return "系统与 App 保护覆盖"
+            return language.text(.permissionAppProtectionOverride)
         }
         if version.majorVersion >= 27 {
-            return "设备控制与数据访问"
+            return language.text(.permissionDeviceControlDataAccess)
         }
-        return "辅助功能"
+        return language.text(.permissionAccessibility)
     }
 
     private var postEventPermissionInstructions: String {
+        let language = settings.language
         if usesAppProtectionOverrideFlow {
-            return """
-            CleanMac 需要这项权限，才能在清洁期间暂时拦截键盘或触摸屏输入。CleanMac 不会记录、保存或发送你的输入。
-
-            请前往“系统设置”→“隐私与安全性”→“系统与 App 保护覆盖”：
-            1. 点按列表下方的“+”，选择 CleanMac（通常位于“最近请求”中）。
-            2. 点按“覆盖系统保护”，不要选择仅控制部分 App 的选项。
-            3. 按提示确认警告，允许覆盖系统与 App 保护，并输入 Mac 密码。
-
-            完成后回到这里，再次点击“开始清洁”。
-            """
+            return language.text(.postEventOverrideMessage)
         }
 
-        return """
-        CleanMac 需要这项权限，才能在清洁期间暂时拦截键盘或触摸屏输入。CleanMac 不会记录、保存或发送你的输入。
-
-        请前往“系统设置”→“隐私与安全性”→“\(postEventPermissionName)”，打开 CleanMac 的开关，然后回到这里再次点击“开始清洁”。
-        """
+        return String(
+            format: language.text(.postEventPermissionMessage),
+            postEventPermissionName
+        )
     }
 }
