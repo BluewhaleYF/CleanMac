@@ -7,6 +7,8 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            Spacer(minLength: 0)
+
             VStack(spacing: 18) {
                 Button(action: model.beginCleaning) {
                     Text(model.isCleaning ? "清洁中…" : "开始清洁")
@@ -34,12 +36,11 @@ struct ContentView: View {
                 )
             }
 
-            Spacer(minLength: 8)
+            Spacer(minLength: 0)
 
             AttributionView()
         }
         .padding(.horizontal, 24)
-        .padding(.top, 38)
         .padding(.bottom, 10)
         .frame(width: 420, height: 240)
         .background(backgroundColor)
