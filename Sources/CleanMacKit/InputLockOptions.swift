@@ -17,4 +17,22 @@ public struct InputLockOptions: OptionSet, Hashable, Sendable {
 
     /// Direct touch input from the built-in PROLED XDR touchscreen.
     public static let touchscreen = InputLockOptions(rawValue: 1 << 2)
+
+    /// Builds the event-tap selection for the main window options.
+    ///
+    /// Touchscreen suppression is an effect of the screen option, not a
+    /// separate user choice: selecting the screen always shows the black
+    /// curtain and also locks touch input when the Mac supports it.
+    public static func cleaningSelection(
+        disableKeyboard: Bool,
+        disableTrackpad: Bool,
+        disableScreen: Bool,
+        supportsTouchscreen: Bool
+    ) -> InputLockOptions {
+        var options: InputLockOptions = []
+        if disableKeyboard { options.insert(.keyboard) }
+        if disableTrackpad { options.insert(.trackpad) }
+        if disableScreen && supportsTouchscreen { options.insert(.touchscreen) }
+        return options
+    }
 }

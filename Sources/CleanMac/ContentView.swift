@@ -7,8 +7,6 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            OptionsView(model: model)
-
             Button(action: model.beginCleaning) {
                 Text(model.isCleaning ? "清洁中…" : "开始清洁")
                     .font(.system(size: 15, weight: .medium))
@@ -26,6 +24,8 @@ struct ContentView: View {
                     ? "已进入清洁模式。按住 Command 加 Esc 一点五秒退出。"
                     : "按所选项目开始清洁"
             )
+
+            OptionsView(model: model)
 
             ExitHintView(
                 isCleaning: model.isCleaning,
@@ -65,26 +65,19 @@ private struct OptionsView: View {
 
                 Toggle("屏幕", isOn: $model.disableScreen)
                     .accessibilityIdentifier("disableScreenToggle")
-                    .help("清洁期间显示全屏黑色遮罩，便于清洁屏幕")
-
-                Toggle("触摸屏", isOn: $model.disableTouchscreen)
-                    .accessibilityIdentifier("disableTouchscreenToggle")
-                    .disabled(!model.supportsTouchscreen)
                     .help(
                         model.supportsTouchscreen
-                            ? "禁用 PROLED XDR 触摸屏的触控输入"
-                            : "此 Mac 不支持触摸屏；仅 PROLED XDR 款 MacBook Pro 支持"
+                            ? "清洁期间显示全屏黑色遮罩，并同时禁用触摸屏触控输入"
+                            : "清洁期间显示全屏黑色遮罩"
                     )
             }
             .toggleStyle(.checkbox)
             .font(.system(size: 13))
             .disabled(model.isCleaning)
 
-            if !model.supportsTouchscreen {
-                Text("触摸屏选项仅适用于 PROLED XDR 款 MacBook Pro")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            Text("屏幕遮罩会覆盖所有屏幕；在支持触摸屏的机型上还会同时禁用触摸屏触控。")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
         .animation(.easeInOut(duration: 0.15), value: model.supportsTouchscreen)
     }

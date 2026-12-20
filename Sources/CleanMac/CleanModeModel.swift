@@ -15,7 +15,6 @@ final class CleanModeModel: ObservableObject {
     @Published var disableKeyboard = true
     @Published var disableTrackpad = true
     @Published var disableScreen = false
-    @Published var disableTouchscreen = false
 
     let supportsTouchscreen: Bool
 
@@ -37,7 +36,6 @@ final class CleanModeModel: ObservableObject {
         disableKeyboard
             || disableTrackpad
             || disableScreen
-            || (supportsTouchscreen && disableTouchscreen)
     }
 
     // MARK: - Starting
@@ -130,11 +128,12 @@ final class CleanModeModel: ObservableObject {
     }
 
     private var inputLockOptions: InputLockOptions {
-        var options: InputLockOptions = []
-        if disableKeyboard { options.insert(.keyboard) }
-        if disableTrackpad { options.insert(.trackpad) }
-        if supportsTouchscreen && disableTouchscreen { options.insert(.touchscreen) }
-        return options
+        InputLockOptions.cleaningSelection(
+            disableKeyboard: disableKeyboard,
+            disableTrackpad: disableTrackpad,
+            disableScreen: disableScreen,
+            supportsTouchscreen: supportsTouchscreen
+        )
     }
 
     // MARK: - Permission guidance

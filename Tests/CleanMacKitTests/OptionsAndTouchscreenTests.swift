@@ -163,4 +163,39 @@ final class InputLockOptionsTests: XCTestCase {
         let none: InputLockOptions = []
         XCTAssertTrue(none.isEmpty)
     }
+
+    func testScreenOptionAddsTouchscreenOnlyOnSupportedMacs() {
+        let unsupportedScreen = InputLockOptions.cleaningSelection(
+            disableKeyboard: false,
+            disableTrackpad: false,
+            disableScreen: true,
+            supportsTouchscreen: false
+        )
+        XCTAssertTrue(unsupportedScreen.isEmpty)
+
+        let supportedScreen = InputLockOptions.cleaningSelection(
+            disableKeyboard: false,
+            disableTrackpad: false,
+            disableScreen: true,
+            supportsTouchscreen: true
+        )
+        XCTAssertEqual(supportedScreen, [.touchscreen])
+
+        let supportedWithoutScreen = InputLockOptions.cleaningSelection(
+            disableKeyboard: true,
+            disableTrackpad: false,
+            disableScreen: false,
+            supportsTouchscreen: true
+        )
+        XCTAssertEqual(supportedWithoutScreen, [.keyboard])
+        XCTAssertFalse(supportedWithoutScreen.contains(.touchscreen))
+
+        let all = InputLockOptions.cleaningSelection(
+            disableKeyboard: true,
+            disableTrackpad: true,
+            disableScreen: true,
+            supportsTouchscreen: true
+        )
+        XCTAssertEqual(all, [.keyboard, .trackpad, .touchscreen])
+    }
 }
