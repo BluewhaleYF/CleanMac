@@ -28,20 +28,15 @@ public enum CleanModeEventRouter {
         return hidEventType == directTouchHIDEventType
     }
 
-    /// Returns the decision for a pointer-class event. Keyboard events do not
-    /// go through this helper; they are always observed for the exit chord.
+    /// Returns true only for direct-touch contacts when touchscreen
+    /// suppression is selected. Keyboard events do not go through this
+    /// helper; they are always observed for the exit chord.
     public static func shouldSwallowPointerEvent(
         rawType: UInt32,
         hidEventType: Int64,
         options: InputLockOptions
     ) -> Bool {
-        guard options.contains(.trackpad) || options.contains(.touchscreen) else {
-            return false
-        }
-
-        if isTouchscreenEvent(rawType: rawType, hidEventType: hidEventType) {
-            return options.contains(.touchscreen)
-        }
-        return options.contains(.trackpad)
+        options.contains(.touchscreen)
+            && isTouchscreenEvent(rawType: rawType, hidEventType: hidEventType)
     }
 }

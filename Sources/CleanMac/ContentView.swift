@@ -88,10 +88,6 @@ private struct OptionsView: View {
                 .accessibilityIdentifier("disableKeyboardToggle")
                 .help("禁用键盘输入（包括媒体键）")
 
-            Toggle("触控板", isOn: $model.disableTrackpad)
-                .accessibilityIdentifier("disableTrackpadToggle")
-                .help("禁用触控板、鼠标和滚轮输入")
-
             HStack(spacing: 4) {
                 Toggle("屏幕", isOn: $model.disableScreen)
                     .accessibilityIdentifier("disableScreenToggle")
@@ -122,19 +118,21 @@ struct ExitHintView: View {
         TimelineView(.animation(minimumInterval: 1.0 / 120.0, paused: !isCleaning)) { _ in
             let clampedProgress = min(max(progress(), 0), 1)
 
-            VStack(spacing: 10) {
-                HStack(spacing: 0) {
-                    Text("退出方式：按住 ")
-                    Text("⌘ Command + Esc")
-                        .fontWeight(.medium)
-                        .foregroundStyle(.primary)
-                    Text(" 约 2 秒退出")
-                }
-                .font(.system(size: 13))
-                .foregroundStyle(.secondary)
-
+            HStack(spacing: 0) {
+                Text("退出方式：按住 ")
+                Text("⌘ Command + Esc")
+                    .fontWeight(.medium)
+                    .foregroundStyle(.primary)
+                Text(" 约 2 秒退出")
+            }
+            .font(.system(size: 13))
+            .foregroundStyle(.secondary)
+            // The bar is drawn below the text rather than stacked in the
+            // layout. Its hidden idle height must not affect vertical centering.
+            .overlay(alignment: .bottom) {
                 NativeProgressBar(value: clampedProgress)
                     .frame(width: 230, height: 6)
+                    .offset(y: 16)
                     .opacity(isCleaning ? 1 : 0)
                     .animation(.easeInOut(duration: 0.2), value: isCleaning)
                     .accessibilityHidden(true)

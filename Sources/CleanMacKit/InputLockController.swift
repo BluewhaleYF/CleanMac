@@ -63,8 +63,8 @@ public final class InputLockController {
     ///
     /// The keyboard tap is always installed so Command + Esc can still be
     /// observed when keyboard locking is not selected. Keyboard events are
-    /// only swallowed when `options` contains `.keyboard`; pointer events are
-    /// only swallowed when the matching option is selected.
+    /// only swallowed when `options` contains `.keyboard`; direct-touch
+    /// events are only swallowed when `options` contains `.touchscreen`.
     ///
     /// The `onExit` closure is called at most once, from a background queue,
     /// after Command + Esc has been held for `holdDuration`. The caller is
@@ -80,8 +80,7 @@ public final class InputLockController {
             throw StartError.permissionsMissing
         }
 
-        let needsPointerTap = options.contains(.trackpad)
-            || options.contains(.touchscreen)
+        let needsPointerTap = options.contains(.touchscreen)
         let setupSemaphore = DispatchSemaphore(value: 0)
         let finishedSemaphore = DispatchSemaphore(value: 0)
         let thread = Thread { [weak self] in

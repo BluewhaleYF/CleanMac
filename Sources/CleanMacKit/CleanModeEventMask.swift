@@ -12,10 +12,9 @@ public enum CleanModeEventMask {
     /// keyDown, keyUp, flagsChanged, and systemDefined (media / feature keys).
     public static let keyboardTypeRawValues: [UInt32] = [10, 11, 12, 14]
 
-    /// All mouse, trackpad, scroll, tablet, pressure, and gesture event types
-    /// delivered to a login session. This deliberately includes the legacy
-    /// gesture family as well as newer direct-touch / change-mode /
-    /// mouse-cancelled events.
+    /// All pointer-class event types delivered to a login session. The
+    /// pointer tap only filters direct-touch contacts; other pointer events
+    /// pass through unchanged.
     public static let pointerTypeRawValues: [UInt32] = [
         1, 2, 3, 4, 5, 6, 7,
         18, 19, 20, 22, 23, 24, 25, 26, 27,

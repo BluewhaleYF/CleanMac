@@ -13,7 +13,6 @@ final class CleanModeModel: ObservableObject {
 
     @Published private(set) var phase: Phase = .idle
     @Published var disableKeyboard = true
-    @Published var disableTrackpad = true
     @Published var disableScreen = false
 
     let supportsTouchscreen: Bool
@@ -34,7 +33,6 @@ final class CleanModeModel: ObservableObject {
 
     var hasSelectedTargets: Bool {
         disableKeyboard
-            || disableTrackpad
             || disableScreen
     }
 
@@ -132,7 +130,6 @@ final class CleanModeModel: ObservableObject {
     private var inputLockOptions: InputLockOptions {
         InputLockOptions.cleaningSelection(
             disableKeyboard: disableKeyboard,
-            disableTrackpad: disableTrackpad,
             disableScreen: disableScreen,
             supportsTouchscreen: supportsTouchscreen
         )
@@ -149,7 +146,7 @@ final class CleanModeModel: ObservableObject {
         alert.alertStyle = .informational
         alert.messageText = "开启“输入监控”权限"
         alert.informativeText = """
-        CleanMac 需要读取键盘和触控板事件，才能在清洁时拦截它们。CleanMac 不会记录、保存或发送你的输入。
+        CleanMac 需要读取键盘等输入事件，才能在清洁时拦截它们。CleanMac 不会记录、保存或发送你的输入。
 
         请前往“系统设置”→“隐私与安全性”→“输入监控”，打开 CleanMac 的开关，然后回到这里再次点击“开始清洁”。如果列表中没有 CleanMac，请点按列表下方的“+”添加。
 
@@ -238,7 +235,7 @@ final class CleanModeModel: ObservableObject {
     private var postEventPermissionInstructions: String {
         if usesAppProtectionOverrideFlow {
             return """
-            CleanMac 需要这项权限，才能在清洁期间暂时拦截键盘和触控板输入。CleanMac 不会记录、保存或发送你的输入。
+            CleanMac 需要这项权限，才能在清洁期间暂时拦截键盘或触摸屏输入。CleanMac 不会记录、保存或发送你的输入。
 
             请前往“系统设置”→“隐私与安全性”→“系统与 App 保护覆盖”：
             1. 点按列表下方的“+”，选择 CleanMac（通常位于“最近请求”中）。
@@ -250,7 +247,7 @@ final class CleanModeModel: ObservableObject {
         }
 
         return """
-        CleanMac 需要这项权限，才能在清洁期间暂时拦截键盘和触控板输入。CleanMac 不会记录、保存或发送你的输入。
+        CleanMac 需要这项权限，才能在清洁期间暂时拦截键盘或触摸屏输入。CleanMac 不会记录、保存或发送你的输入。
 
         请前往“系统设置”→“隐私与安全性”→“\(postEventPermissionName)”，打开 CleanMac 的开关，然后回到这里再次点击“开始清洁”。
         """

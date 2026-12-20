@@ -12,11 +12,8 @@ public struct InputLockOptions: OptionSet, Hashable, Sendable {
     /// Command + Esc exit chord is observed even when this option is off.
     public static let keyboard = InputLockOptions(rawValue: 1 << 0)
 
-    /// Trackpad, mouse, scroll-wheel, tablet, and trackpad-gesture input.
-    public static let trackpad = InputLockOptions(rawValue: 1 << 1)
-
     /// Direct touch input from the built-in PROLED XDR touchscreen.
-    public static let touchscreen = InputLockOptions(rawValue: 1 << 2)
+    public static let touchscreen = InputLockOptions(rawValue: 1 << 1)
 
     /// Builds the event-tap selection for the main window options.
     ///
@@ -25,13 +22,11 @@ public struct InputLockOptions: OptionSet, Hashable, Sendable {
     /// curtain and also locks touch input when the Mac supports it.
     public static func cleaningSelection(
         disableKeyboard: Bool,
-        disableTrackpad: Bool,
         disableScreen: Bool,
         supportsTouchscreen: Bool
     ) -> InputLockOptions {
         var options: InputLockOptions = []
         if disableKeyboard { options.insert(.keyboard) }
-        if disableTrackpad { options.insert(.trackpad) }
         if disableScreen && supportsTouchscreen { options.insert(.touchscreen) }
         return options
     }

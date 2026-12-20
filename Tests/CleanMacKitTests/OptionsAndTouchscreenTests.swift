@@ -57,48 +57,32 @@ final class CleanModeEventRouterTests: XCTestCase {
                 options: touchscreen
             )
         )
-    }
-
-    func testTrackpadOptionBlocksPointerButNotDirectTouch() {
-        let trackpad: InputLockOptions = [.trackpad]
-
-        XCTAssertTrue(
-            CleanModeEventRouter.shouldSwallowPointerEvent(
-                rawType: 1,
-                hidEventType: 0,
-                options: trackpad
-            )
-        )
-        XCTAssertTrue(
-            CleanModeEventRouter.shouldSwallowPointerEvent(
-                rawType: gestureType,
-                hidEventType: 8,
-                options: trackpad
-            )
-        )
         XCTAssertFalse(
             CleanModeEventRouter.shouldSwallowPointerEvent(
                 rawType: gestureType,
                 hidEventType: directTouchHIDType,
-                options: trackpad
+                options: [.keyboard]
             )
         )
     }
 
-    func testBothPointerOptionsAndNoOptions() {
-        let both: InputLockOptions = [.trackpad, .touchscreen]
-        XCTAssertTrue(
+    func testPointerAndGestureInputIsNeverBlocked() {
+        let allOptions: InputLockOptions = [.keyboard, .touchscreen]
+
+        for rawType in [UInt32(1), UInt32(5), gestureType] {
+            XCTAssertFalse(
+                CleanModeEventRouter.shouldSwallowPointerEvent(
+                    rawType: rawType,
+                    hidEventType: 0,
+                    options: allOptions
+                )
+            )
+        }
+        XCTAssertFalse(
             CleanModeEventRouter.shouldSwallowPointerEvent(
                 rawType: gestureType,
-                hidEventType: directTouchHIDType,
-                options: both
-            )
-        )
-        XCTAssertTrue(
-            CleanModeEventRouter.shouldSwallowPointerEvent(
-                rawType: 1,
-                hidEventType: 0,
-                options: both
+                hidEventType: 8,
+                options: allOptions
             )
         )
         XCTAssertFalse(
@@ -151,15 +135,13 @@ final class TouchscreenSupportTests: XCTestCase {
 
 final class InputLockOptionsTests: XCTestCase {
     func testOptionsCanBeCombinedIndependently() {
-        let all: InputLockOptions = [.keyboard, .trackpad, .touchscreen]
+        let all: InputLockOptions = [.keyboard, .touchscreen]
 
         XCTAssertTrue(all.contains(.keyboard))
-        XCTAssertTrue(all.contains(.trackpad))
         XCTAssertTrue(all.contains(.touchscreen))
-        XCTAssertEqual(all.rawValue, 0b111)
+        XCTAssertEqual(all.rawValue, 0b11)
         XCTAssertEqual(InputLockOptions.keyboard.rawValue, 0b001)
-        XCTAssertEqual(InputLockOptions.trackpad.rawValue, 0b010)
-        XCTAssertEqual(InputLockOptions.touchscreen.rawValue, 0b100)
+        XCTAssertEqual(InputLockOptions.touchscreen.rawValue, 0b010)
         let none: InputLockOptions = []
         XCTAssertTrue(none.isEmpty)
     }
@@ -167,7 +149,6 @@ final class InputLockOptionsTests: XCTestCase {
     func testScreenOptionAddsTouchscreenOnlyOnSupportedMacs() {
         let unsupportedScreen = InputLockOptions.cleaningSelection(
             disableKeyboard: false,
-            disableTrackpad: false,
             disableScreen: true,
             supportsTouchscreen: false
         )
@@ -175,7 +156,6 @@ final class InputLockOptionsTests: XCTestCase {
 
         let supportedScreen = InputLockOptions.cleaningSelection(
             disableKeyboard: false,
-            disableTrackpad: false,
             disableScreen: true,
             supportsTouchscreen: true
         )
@@ -183,7 +163,6 @@ final class InputLockOptionsTests: XCTestCase {
 
         let supportedWithoutScreen = InputLockOptions.cleaningSelection(
             disableKeyboard: true,
-            disableTrackpad: false,
             disableScreen: false,
             supportsTouchscreen: true
         )
@@ -192,10 +171,9 @@ final class InputLockOptionsTests: XCTestCase {
 
         let all = InputLockOptions.cleaningSelection(
             disableKeyboard: true,
-            disableTrackpad: true,
             disableScreen: true,
             supportsTouchscreen: true
         )
-        XCTAssertEqual(all, [.keyboard, .trackpad, .touchscreen])
+        XCTAssertEqual(all, [.keyboard, .touchscreen])
     }
 }
