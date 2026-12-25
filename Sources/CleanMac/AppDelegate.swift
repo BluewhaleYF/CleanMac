@@ -7,6 +7,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let settings = AppSettings()
     private var window: NSWindow?
     private var settingsWindow: NSWindow?
+    private var mainWindowTitle: CenteredWindowTitle?
+    private var settingsWindowTitle: CenteredWindowTitle?
     private var model: CleanModeModel?
     private var languageObserver: NSObjectProtocol?
 
@@ -48,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.delegate = self
         window.center()
         self.window = window
+        mainWindowTitle = CenteredWindowTitle(window: window)
         model.onExitWithoutQuitting = { [weak self] in
             self?.restoreMainWindowAfterCleaning()
         }
@@ -211,6 +214,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             window.contentView = hostingView
             window.center()
             settingsWindow = window
+            settingsWindowTitle = CenteredWindowTitle(window: window)
         }
 
         settingsWindow?.makeKeyAndOrderFront(nil)

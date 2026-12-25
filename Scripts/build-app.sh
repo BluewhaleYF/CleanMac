@@ -44,6 +44,21 @@ SWIFTPM_OPTIONS=(
     --security-path "${BUILD_DIR}/caches/security"
 )
 
+# A SwiftPM build with an older deployment target can leave LC_BUILD_VERSION's
+# SDK field at that old version. AppKit uses the SDK version for its
+# linked-on-or-after appearance checks, so on macOS 27 such a binary keeps the
+# old flat window controls instead of the current shadowed traffic lights.
+# Pass the real SDK version explicitly (the minimum version must match
+# Package.swift).
+MACOSX_SDK_VERSION="$(xcrun --sdk macosx --show-sdk-version)"
+MACOSX_MIN_VERSION="13.0"
+SDK_LINK_FLAGS=(
+    -Xlinker -platform_version
+    -Xlinker macos
+    -Xlinker "${MACOSX_MIN_VERSION}"
+    -Xlinker "${MACOSX_SDK_VERSION}"
+)
+
 cd "${PROJECT_DIR}"
 
 if [[ "${SKIP_TESTS:-0}" != "1" ]]; then
@@ -52,7 +67,8 @@ if [[ "${SKIP_TESTS:-0}" != "1" ]]; then
 fi
 
 echo "==> Building release binary (arm64 + x86_64)"
-swift build -c release --arch arm64 --arch x86_64 "${SWIFTPM_OPTIONS[@]}"
+swift build -c release --arch arm64 --arch x86_64 "${SWIFTPM_OPTIONS[@]}" \
+    "${SDK_LINK_FLAGS[@]}"
 BIN_DIR="$(swift build -c release --arch arm64 --arch x86_64 "${SWIFTPM_OPTIONS[@]}" --show-bin-path 2>/dev/null | tail -n 1)"
 BIN_PATH="${BIN_DIR}/CleanMac"
 
@@ -73,6 +89,14 @@ install -m 644 "${PROJECT_DIR}/LICENSE" "${APP_STAGE}/Contents/Resources/LICENSE
 printf 'APPL????' > "${APP_STAGE}/Contents/PkgInfo"
 
 plutil -lint "${APP_STAGE}/Contents/Info.plist" >/dev/null
+SDK_FIELD_COUNT="$(
+    xcrun vtool -show-build "${APP_STAGE}/Contents/MacOS/CleanMac" \
+        | grep -c "sdk ${MACOSX_SDK_VERSION}$" || true
+)"
+if [[ "${SDK_FIELD_COUNT}" -lt 2 ]]; then
+    echo "error: both architectures must record SDK ${MACOSX_SDK_VERSION}" >&2
+    exit 1
+fi
 
 echo "==> Signing ad-hoc with a stable designated requirement"
 # An ad-hoc signature otherwise derives its designated requirement from the

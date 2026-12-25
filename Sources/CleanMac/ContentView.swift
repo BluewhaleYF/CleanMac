@@ -31,6 +31,7 @@ struct ContentView: View {
                         .frame(minWidth: 132)
                 }
                 .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.roundedRectangle)
                 .controlSize(.large)
                 .keyboardShortcut(.defaultAction)
                 .disabled(model.isCleaning || !model.hasSelectedTargets)
