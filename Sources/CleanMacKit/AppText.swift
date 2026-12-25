@@ -25,6 +25,8 @@ public enum AppText: String, CaseIterable, Sendable {
     case exitAccessibilityLabel
     case exitAccessibilityIdleValue
     case exitAccessibilityCleaningValue
+    case quitAfterExitChordSuffix
+    case quitAfterExitChordExplanation
 
     // Menu and settings
     case aboutCleanMac
@@ -85,11 +87,14 @@ public enum AppText: String, CaseIterable, Sendable {
         case .screenOption: return "屏幕"
         case .keyboardExplanation: return "禁用键盘输入（包括媒体键）"
         case .screenExplanation: return "勾选并开始清洁后，所有屏幕都会显示全屏黑色遮罩；若 Mac 支持触摸屏，还会同时禁用触摸屏触控。"
-        case .exitHintPrefix: return "退出方式：按住"
-        case .exitHintSuffix: return "约 2 秒退出"
+        case .exitHintPrefix: return "按住"
+        case .exitHintSuffix: return "2 秒退出"
         case .exitAccessibilityLabel: return "退出方式"
         case .exitAccessibilityIdleValue: return "开始清洁后，按住 Command 加 Esc 两秒退出。"
         case .exitAccessibilityCleaningValue: return "按住 Command 加 Esc 两秒退出。进度百分之 %d。"
+        case .quitAfterExitChordSuffix: return "同时退出 CleanMac"
+        case .quitAfterExitChordExplanation:
+            return "取消勾选后，按住 Command+Esc 只会结束清洁并返回主界面，不会退出 CleanMac。"
 
         case .aboutCleanMac: return "关于 CleanMac"
         case .settingsMenuItem: return "设置…"
@@ -167,11 +172,14 @@ public enum AppText: String, CaseIterable, Sendable {
         case .screenOption: return "螢幕"
         case .keyboardExplanation: return "停用鍵盤輸入（包括媒體鍵）"
         case .screenExplanation: return "勾選並開始清潔後，所有螢幕都會顯示全螢幕黑色遮罩；若 Mac 支援觸控螢幕，還會同時停用觸控螢幕觸控。"
-        case .exitHintPrefix: return "退出方式：按住"
-        case .exitHintSuffix: return "約 2 秒退出"
+        case .exitHintPrefix: return "按住"
+        case .exitHintSuffix: return "2 秒退出"
         case .exitAccessibilityLabel: return "退出方式"
         case .exitAccessibilityIdleValue: return "開始清潔後，按住 Command 加 Esc 兩秒退出。"
         case .exitAccessibilityCleaningValue: return "按住 Command 加 Esc 兩秒退出。進度百分之 %d。"
+        case .quitAfterExitChordSuffix: return "同時結束 CleanMac"
+        case .quitAfterExitChordExplanation:
+            return "取消勾選後，按住 Command+Esc 只會結束清潔並返回主畫面，不會結束 CleanMac。"
 
         case .aboutCleanMac: return "關於 CleanMac"
         case .settingsMenuItem: return "設定…"
@@ -249,11 +257,14 @@ public enum AppText: String, CaseIterable, Sendable {
         case .screenOption: return "Screen"
         case .keyboardExplanation: return "Disable keyboard input, including media keys"
         case .screenExplanation: return "When selected, cleaning covers every display with a full-screen black curtain; if your Mac has a touchscreen, touch input is disabled as well."
-        case .exitHintPrefix: return "To exit, hold"
-        case .exitHintSuffix: return "for about 2 seconds"
+        case .exitHintPrefix: return "Hold"
+        case .exitHintSuffix: return "for 2 seconds to exit"
         case .exitAccessibilityLabel: return "How to Exit"
         case .exitAccessibilityIdleValue: return "After cleaning starts, hold Command and Esc for two seconds to exit."
         case .exitAccessibilityCleaningValue: return "Hold Command and Esc for two seconds to exit. Progress: %d percent."
+        case .quitAfterExitChordSuffix: return "and also quit CleanMac"
+        case .quitAfterExitChordExplanation:
+            return "When unchecked, holding Command+Esc ends cleaning and returns to the main window without quitting CleanMac."
 
         case .aboutCleanMac: return "About CleanMac"
         case .settingsMenuItem: return "Settings…"
@@ -332,10 +343,13 @@ public enum AppText: String, CaseIterable, Sendable {
         case .keyboardExplanation: return "キーボード入力を無効にします（メディアキーを含む）"
         case .screenExplanation: return "選択してクリーニングを開始すると、すべての画面が全画面の黒いカーテンで覆われます。Mac にタッチスクリーンが搭載されている場合は、タッチ操作も無効になります。"
         case .exitHintPrefix: return "終了するには"
-        case .exitHintSuffix: return "を約2秒間押し続けます"
+        case .exitHintSuffix: return "を2秒間押し続けます"
         case .exitAccessibilityLabel: return "終了方法"
         case .exitAccessibilityIdleValue: return "クリーニングを開始したら、Command キーと Esc キーを2秒間押し続けると終了します。"
         case .exitAccessibilityCleaningValue: return "Command キーと Esc キーを2秒間押し続けると終了します。進捗は %d パーセントです。"
+        case .quitAfterExitChordSuffix: return "CleanMac も同時に終了"
+        case .quitAfterExitChordExplanation:
+            return "オフにすると、Command キーと Esc キーを押し続けてもクリーニングを終了してメイン画面に戻るだけで、CleanMac は終了しません。"
 
         case .aboutCleanMac: return "CleanMacについて"
         case .settingsMenuItem: return "設定…"
@@ -418,6 +432,9 @@ public enum AppText: String, CaseIterable, Sendable {
         case .exitAccessibilityLabel: return "종료 방법"
         case .exitAccessibilityIdleValue: return "청소를 시작한 후 Command 키와 Esc 키를 2초 동안 누르고 있으면 종료됩니다."
         case .exitAccessibilityCleaningValue: return "Command 키와 Esc 키를 2초 동안 누르고 있으면 종료됩니다. 진행률: %d퍼센트."
+        case .quitAfterExitChordSuffix: return "CleanMac도 함께 종료"
+        case .quitAfterExitChordExplanation:
+            return "선택을 해제하면 Command 키와 Esc 키를 누르고 있어도 청소가 끝나고 기본 화면으로 돌아가며 CleanMac은 종료되지 않습니다."
 
         case .aboutCleanMac: return "CleanMac에 관하여"
         case .settingsMenuItem: return "설정…"
@@ -500,6 +517,9 @@ public enum AppText: String, CaseIterable, Sendable {
         case .exitAccessibilityLabel: return "Cómo salir"
         case .exitAccessibilityIdleValue: return "Cuando empiece la limpieza, mantén pulsados Command y Esc durante dos segundos para salir."
         case .exitAccessibilityCleaningValue: return "Mantén pulsados Command y Esc durante dos segundos para salir. Progreso: %d por ciento."
+        case .quitAfterExitChordSuffix: return "y salir de CleanMac"
+        case .quitAfterExitChordExplanation:
+            return "Si la desactivas, mantener pulsados Command y Esc solo finaliza la limpieza y vuelve a la ventana principal, sin salir de CleanMac."
 
         case .aboutCleanMac: return "Acerca de CleanMac"
         case .settingsMenuItem: return "Ajustes…"

@@ -10,6 +10,7 @@ import Foundation
 @MainActor
 final class AppSettings: ObservableObject {
     static let languageDefaultsKey = "appLanguage"
+    static let quitAfterExitChordDefaultsKey = "quitAfterExitChord"
     static let languageDidChangeNotification = Notification.Name(
         "AppSettings.languageDidChange"
     )
@@ -25,6 +26,16 @@ final class AppSettings: ObservableObject {
         }
     }
 
+    /// Whether CleanMac terminates after Command + Esc finishes cleaning.
+    /// When off, the exit chord only ends cleaning and returns to the main
+    /// window. Defaults to on to preserve the original one-step exit.
+    @Published var quitAfterExitChord: Bool {
+        didSet {
+            guard quitAfterExitChord != oldValue else { return }
+            defaults.set(quitAfterExitChord, forKey: Self.quitAfterExitChordDefaultsKey)
+        }
+    }
+
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
@@ -36,5 +47,8 @@ final class AppSettings: ObservableObject {
         } else {
             self.language = AppLanguage.systemPreferred
         }
+        self.quitAfterExitChord = defaults.object(
+            forKey: Self.quitAfterExitChordDefaultsKey
+        ) as? Bool ?? true
     }
 }

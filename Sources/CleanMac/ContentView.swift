@@ -3,6 +3,15 @@ import CleanMacKit
 import SwiftUI
 
 struct ContentView: View {
+    static let wideSize = CGSize(width: 560, height: 240)
+    static let chineseSize = CGSize(width: 420, height: 240)
+
+    /// Both Chinese localizations use a narrower window; all other languages
+    /// keep the wider window their longer exit hint needs.
+    static func size(for language: AppLanguage) -> CGSize {
+        language.isChinese ? chineseSize : wideSize
+    }
+
     @ObservedObject var model: CleanModeModel
     @ObservedObject var settings: AppSettings
     @Environment(\.colorScheme) private var colorScheme
@@ -10,6 +19,8 @@ struct ContentView: View {
     private var language: AppLanguage { settings.language }
 
     var body: some View {
+        let windowSize = Self.size(for: language)
+
         VStack(spacing: 0) {
             Spacer(minLength: 0)
 
@@ -43,7 +54,8 @@ struct ContentView: View {
                 ExitHintView(
                     isCleaning: model.isCleaning,
                     language: language,
-                    progress: model.currentExitProgress
+                    progress: model.currentExitProgress,
+                    quitAfterExitChord: $settings.quitAfterExitChord
                 )
             }
 
@@ -53,7 +65,7 @@ struct ContentView: View {
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 10)
-        .frame(width: 420, height: 240)
+        .frame(width: windowSize.width, height: windowSize.height)
         .background(backgroundColor)
     }
 
@@ -126,6 +138,7 @@ struct ExitHintView: View {
     let isCleaning: Bool
     let language: AppLanguage
     let progress: () -> Double
+    var quitAfterExitChord: Binding<Bool>? = nil
 
     var body: some View {
         // TimelineView ticks with the display while cleaning, so the bar is
@@ -134,11 +147,37 @@ struct ExitHintView: View {
             let clampedProgress = min(max(progress(), 0), 1)
 
             HStack(spacing: 0) {
-                Text(language.text(.exitHintPrefix) + " ")
-                Text("⌘ Command + Esc")
-                    .fontWeight(.medium)
-                    .foregroundStyle(.primary)
-                Text(" " + language.text(.exitHintSuffix))
+                HStack(spacing: 0) {
+                    Text(language.text(.exitHintPrefix) + " ")
+                    Text("⌘Command+Esc")
+                        .fontWeight(.medium)
+                        .foregroundStyle(.primary)
+                    Text(" " + language.text(.exitHintSuffix))
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(language.text(.exitAccessibilityLabel))
+                .accessibilityValue(
+                    isCleaning
+                        ? String(
+                            format: language.text(.exitAccessibilityCleaningValue),
+                            Int(clampedProgress * 100)
+                        )
+                        : language.text(.exitAccessibilityIdleValue)
+                )
+
+                if let quitAfterExitChord {
+                    Text(" ")
+                    Toggle(
+                        language.text(.quitAfterExitChordSuffix),
+                        isOn: quitAfterExitChord
+                    )
+                    .toggleStyle(.checkbox)
+                    .font(.system(size: 13))
+                    .disabled(isCleaning)
+                    .help(language.text(.quitAfterExitChordExplanation))
+                    .accessibilityIdentifier("quitAfterExitChordToggle")
+                    .accessibilityHint(language.text(.quitAfterExitChordExplanation))
+                }
             }
             .font(.system(size: 13))
             .foregroundStyle(.secondary)
@@ -152,16 +191,6 @@ struct ExitHintView: View {
                     .animation(.easeInOut(duration: 0.2), value: isCleaning)
                     .accessibilityHidden(true)
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(language.text(.exitAccessibilityLabel))
-            .accessibilityValue(
-                isCleaning
-                    ? String(
-                        format: language.text(.exitAccessibilityCleaningValue),
-                        Int(clampedProgress * 100)
-                    )
-                    : language.text(.exitAccessibilityIdleValue)
-            )
         }
     }
 }

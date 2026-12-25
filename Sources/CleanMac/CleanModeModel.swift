@@ -15,6 +15,11 @@ final class CleanModeModel: ObservableObject {
     @Published var disableKeyboard = true
     @Published var disableScreen = false
 
+    /// Called after the exit chord finishes cleaning when the user chose not
+    /// to quit CleanMac. The app delegate uses it to bring the main window
+    /// back to the front.
+    var onExitWithoutQuitting: (() -> Void)?
+
     let supportsTouchscreen: Bool
 
     private let settings: AppSettings
@@ -95,11 +100,18 @@ final class CleanModeModel: ObservableObject {
         endCleaningActivity()
         screenCurtain.stop()
 
-        // Tear down the taps before asking AppKit to terminate. This also
-        // guarantees the event tap cannot outlive this process or its window.
+        // Tear down the taps before asking AppKit to terminate or returning
+        // to the main window. This also guarantees the event tap cannot
+        // outlive this process or its window.
         inputLock?.stop()
         inputLock = nil
-        NSApp.terminate(nil)
+
+        if settings.quitAfterExitChord {
+            NSApp.terminate(nil)
+        } else {
+            phase = .idle
+            onExitWithoutQuitting?()
+        }
     }
 
     // Keep the display and system awake so the exit chord and its progress

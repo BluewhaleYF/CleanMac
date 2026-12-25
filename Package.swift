@@ -25,6 +25,11 @@ let package = Package(
             name: "CleanMacKitTests",
             dependencies: ["CleanMacKit"],
             path: "Tests/CleanMacKitTests"
+        ),
+        .testTarget(
+            name: "CleanMacTests",
+            dependencies: ["CleanMac"],
+            path: "Tests/CleanMacTests"
         )
     ]
 )

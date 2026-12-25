@@ -73,6 +73,15 @@ final class LocalizationTests: XCTestCase {
         XCTAssertNil(AppLanguage.resolved(preferredLanguages: []))
     }
 
+    func testOnlyChineseLocalizationsUseCompactWindowWidth() {
+        XCTAssertTrue(AppLanguage.simplifiedChinese.isChinese)
+        XCTAssertTrue(AppLanguage.traditionalChinese.isChinese)
+        XCTAssertFalse(AppLanguage.english.isChinese)
+        XCTAssertFalse(AppLanguage.japanese.isChinese)
+        XCTAssertFalse(AppLanguage.korean.isChinese)
+        XCTAssertFalse(AppLanguage.spanish.isChinese)
+    }
+
     func testEveryStringExistsInEveryLanguage() {
         for language in AppLanguage.allCases {
             for key in AppText.allCases {
@@ -95,6 +104,26 @@ final class LocalizationTests: XCTestCase {
                     "\(key) has a different placeholder count in \(language.rawValue)"
                 )
             }
+        }
+    }
+
+    func testQuitAfterExitChordSuffixExistsInEveryLanguage() {
+        XCTAssertEqual(AppLanguage.simplifiedChinese.text(.exitHintPrefix), "按住")
+        XCTAssertEqual(AppLanguage.simplifiedChinese.text(.exitHintSuffix), "2 秒退出")
+        XCTAssertEqual(
+            AppLanguage.simplifiedChinese.text(.quitAfterExitChordSuffix),
+            "同时退出 CleanMac"
+        )
+        for language in AppLanguage.allCases {
+            XCTAssertTrue(
+                language.text(.quitAfterExitChordSuffix).contains("CleanMac"),
+                "quit suffix is missing CleanMac in \(language.rawValue)"
+            )
+            XCTAssertTrue(
+                language.text(.quitAfterExitChordExplanation).contains("Command")
+                    && language.text(.quitAfterExitChordExplanation).contains("Esc"),
+                "quit explanation is missing Command or Esc in \(language.rawValue)"
+            )
         }
     }
 

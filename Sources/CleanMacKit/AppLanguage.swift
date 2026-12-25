@@ -14,6 +14,15 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
 
     public var id: String { rawValue }
 
+    /// Whether this is one of CleanMac's two Chinese localizations. The main
+    /// window uses its compact width for these languages.
+    public var isChinese: Bool {
+        switch self {
+        case .simplifiedChinese, .traditionalChinese: return true
+        case .english, .japanese, .korean, .spanish: return false
+        }
+    }
+
     /// The language's own name, shown in the language picker.
     public var nativeName: String {
         switch self {

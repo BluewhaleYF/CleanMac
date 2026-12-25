@@ -26,9 +26,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         let model = CleanModeModel(settings: settings)
         self.model = model
+        let initialSize = ContentView.size(for: settings.language)
 
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 420, height: 240),
+            contentRect: NSRect(origin: .zero, size: initialSize),
             styleMask: [.titled, .closable, .miniaturizable],
             backing: .buffered,
             defer: false
@@ -40,13 +41,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let hostingView = NSHostingView(
             rootView: ContentView(model: model, settings: settings)
         )
-        hostingView.frame = NSRect(x: 0, y: 0, width: 420, height: 240)
+        hostingView.frame = NSRect(origin: .zero, size: initialSize)
         hostingView.autoresizingMask = [.width, .height]
         window.contentView = hostingView
 
         window.delegate = self
         window.center()
         self.window = window
+        model.onExitWithoutQuitting = { [weak self] in
+            self?.restoreMainWindowAfterCleaning()
+        }
 
         window.makeKeyAndOrderFront(nil)
         activateApplication()
@@ -90,10 +94,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
+    /// Brings the main window back after the exit chord ends cleaning without
+    /// quitting the app, so the user can start another session or quit with ⌘Q.
+    private func restoreMainWindowAfterCleaning() {
+        guard let window else { return }
+        NSApp.unhide(nil)
+        if window.isMiniaturized {
+            window.deminiaturize(nil)
+        }
+        window.makeKeyAndOrderFront(nil)
+        activateApplication()
+    }
+
     /// Rebuilds the AppKit-owned chrome after the in-app language changes.
     private func applyLanguageToChrome() {
         NSApp.mainMenu = makeMainMenu()
         settingsWindow?.title = settings.language.text(.settingsWindowTitle)
+        resizeMainWindow(for: settings.language)
+    }
+
+    /// Chinese localizations need less room for their exit hint. Keep the
+    /// window centered on its current position when switching between a
+    /// Chinese and a non-Chinese language.
+    private func resizeMainWindow(for language: AppLanguage) {
+        guard let window else { return }
+        let contentSize = ContentView.size(for: language)
+        let targetFrameSize = window.frameRect(
+            forContentRect: NSRect(origin: .zero, size: contentSize)
+        ).size
+        guard window.frame.size != targetFrameSize else { return }
+
+        var frame = window.frame
+        frame.origin.x -= (targetFrameSize.width - frame.width) / 2
+        frame.size = targetFrameSize
+        if let visibleFrame = window.screen?.visibleFrame {
+            frame.origin.x = min(
+                max(frame.origin.x, visibleFrame.minX),
+                visibleFrame.maxX - frame.width
+            )
+        }
+        window.setFrame(frame, display: true)
     }
 
     private func makeMainMenu() -> NSMenu {
