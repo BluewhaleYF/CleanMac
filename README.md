@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="Resources/AppIcon-1024.png" width="160" alt="CleanMac 应用图标">
+</p>
+
 # CleanMac
 
 > [!IMPORTANT]
@@ -68,4 +72,4 @@ CleanMac 的界面提供 **简体中文**、**繁体中文**、**英语**、**�
 
 简体中文和繁体中文使用较窄的主窗口宽度，其它语言保持较宽宽度；在设置中切换语言时，主窗口宽度也会立即同步调整。
 
-> 注意：Touch ID、电源键等硬件按键无法被 CleanMac 拦截，清洁时请避开。
+> 注意：Touch ID 按钮可能拦截失败；电源键等硬件按键无法被 CleanMac 拦截。清洁时请避开这些按键。
